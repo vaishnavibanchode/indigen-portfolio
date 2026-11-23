@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
+  <rect width="32" height="32" rx="6" fill="#050505" />
+  <rect x="1" y="1" width="30" height="30" rx="5" stroke="rgba(255,255,255,0.15)" stroke-width="1" />
+  <text x="7" y="21" font-family="monospace" font-size="14" font-weight="bold" fill="#FF5A1F">[</text>
+  <text x="13" y="21" font-family="'Unbounded', sans-serif" font-size="12" font-weight="900" fill="#FFFFFF">I</text>
+  <text x="21" y="21" font-family="monospace" font-size="14" font-weight="bold" fill="#FF5A1F">]</text>
+</svg>
