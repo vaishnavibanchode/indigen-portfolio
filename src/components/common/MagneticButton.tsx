@@ -1,6 +1,6 @@
 import React from 'react'
 import { useMagnetic } from '@/hooks/useMagnetic'
-import { setCursor } from '@/components/common/CustomCursor'
+import { setCursor } from '@/lib/cursor'
 import { cn } from '@/lib/utils'
 
 interface MagneticButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
@@ -8,7 +8,6 @@ interface MagneticButtonProps extends React.ButtonHTMLAttributes<HTMLButtonEleme
   variant?: 'primary' | 'outline' | 'ghost'
   size?: 'sm' | 'md' | 'lg'
   strength?: number
-  href?: string
 }
 
 export const MagneticButton: React.FC<MagneticButtonProps> = ({
@@ -17,6 +16,7 @@ export const MagneticButton: React.FC<MagneticButtonProps> = ({
   size = 'md',
   strength = 0.35,
   className = '',
+  type = 'button',
   onClick,
   ...props
 }) => {
@@ -35,14 +35,14 @@ export const MagneticButton: React.FC<MagneticButtonProps> = ({
   }[variant]
 
   return (
-    <div ref={magneticRef as any} className="inline-block">
+    <div ref={magneticRef as React.RefObject<HTMLDivElement>} className="inline-block">
       <button
-        type="button"
+        type={type}
         onMouseEnter={() => setCursor('link')}
         onMouseLeave={() => setCursor('default')}
         onClick={onClick}
         className={cn(
-          'relative inline-flex items-center justify-center rounded-full uppercase tracking-widest font-mono transition-all duration-300 active:scale-95 group',
+          'relative inline-flex items-center justify-center rounded-full uppercase tracking-widest font-mono transition-all duration-300 active:scale-95 group focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
           sizeStyles,
           variantStyles,
           className

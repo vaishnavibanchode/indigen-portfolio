@@ -1,13 +1,15 @@
 import React, { useState, useEffect } from 'react'
 import { MagneticButton } from '@/components/common/MagneticButton'
-import { setCursor } from '@/components/common/CustomCursor'
+import { setCursor } from '@/lib/cursor'
+import { getLenis } from '@/lib/lenis'
 import { ArrowUpRight, Menu, X } from 'lucide-react'
-import { Link, useLocation } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 
 export const Header: React.FC = () => {
   const [scrolled, setScrolled] = useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const location = useLocation()
+  const navigate = useNavigate()
 
   useEffect(() => {
     const handleScroll = () => {
@@ -25,15 +27,22 @@ export const Header: React.FC = () => {
   ]
 
   const scrollToSection = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
-    if (location.pathname !== '/') {
-      // Allow react-router navigation to homepage with hash
-      return
-    }
     e.preventDefault()
     setMobileMenuOpen(false)
-    const target = document.querySelector(href)
+
+    if (location.pathname !== '/') {
+      navigate(`/${href}`)
+      return
+    }
+
+    const target = document.querySelector<HTMLElement>(href)
     if (target) {
-      target.scrollIntoView({ behavior: 'smooth' })
+      const lenis = getLenis()
+      if (lenis) {
+        lenis.scrollTo(target, { duration: 1.1 })
+      } else {
+        target.scrollIntoView({ behavior: 'smooth' })
+      }
     }
   }
 
@@ -44,12 +53,12 @@ export const Header: React.FC = () => {
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
-        {/* Left: Brand Logo */}
+        {/* Left: [ INDIGEN ] Logo */}
         <Link
           to="/"
           onMouseEnter={() => setCursor('link')}
           onMouseLeave={() => setCursor('default')}
-          className="group flex items-center gap-2 font-display text-sm sm:text-base tracking-widest uppercase font-bold text-white transition-opacity hover:opacity-90"
+          className="group flex items-center gap-2 font-display text-sm sm:text-base tracking-widest uppercase font-bold text-white transition-opacity hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
         >
           <span className="text-accent font-mono">[</span>
           <span className="tracking-[0.2em] group-hover:text-accent transition-colors">INDIGEN</span>
@@ -57,15 +66,18 @@ export const Header: React.FC = () => {
         </Link>
 
         {/* Center: Desktop Pill Nav */}
-        <nav className="hidden md:flex items-center gap-1.5 p-1.5 rounded-full border border-white/10 bg-white/[0.03] backdrop-blur-xl shadow-lg">
+        <nav
+          aria-label="Primary navigation"
+          className="hidden md:flex items-center gap-1.5 p-1.5 rounded-full border border-white/10 bg-white/[0.03] backdrop-blur-xl shadow-lg"
+        >
           {navItems.map((item) => (
             <a
               key={item.label}
-              href={item.href}
+              href={`/${item.href}`}
               onClick={(e) => scrollToSection(e, item.href)}
               onMouseEnter={() => setCursor('link')}
               onMouseLeave={() => setCursor('default')}
-              className="px-4 py-1.5 rounded-full text-xs font-mono tracking-wider text-text-secondary hover:text-white hover:bg-white/10 transition-all duration-200 flex items-center gap-1.5"
+              className="px-4 py-1.5 rounded-full text-xs font-mono tracking-wider text-text-secondary hover:text-white hover:bg-white/10 transition-all duration-200 flex items-center gap-1.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
             >
               <span className="text-[10px] text-white/30 font-normal">[{item.bracket}]</span>
               <span>{item.label}</span>
@@ -76,7 +88,7 @@ export const Header: React.FC = () => {
         {/* Right: Pill Button "Let's talk" */}
         <div className="hidden sm:flex items-center gap-3">
           <a
-            href="#contact"
+            href="/#contact"
             onClick={(e) => scrollToSection(e, '#contact')}
           >
             <MagneticButton variant="primary" size="sm" className="gap-1.5 shadow-[0_0_20px_rgba(255,90,31,0.35)]">
@@ -90,8 +102,9 @@ export const Header: React.FC = () => {
         <button
           type="button"
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          className="md:hidden p-2 rounded-full border border-white/20 text-white hover:border-accent"
+          className="md:hidden p-2 rounded-full border border-white/20 text-white hover:border-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
           aria-label="Toggle navigation menu"
+          aria-expanded={mobileMenuOpen}
         >
           {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
         </button>
@@ -99,11 +112,11 @@ export const Header: React.FC = () => {
 
       {/* Mobile Drawer Menu */}
       {mobileMenuOpen && (
-        <div className="md:hidden fixed inset-x-0 top-full bg-bg-primary/95 backdrop-blur-2xl border-b border-white/10 px-6 py-8 flex flex-col gap-4 animate-in fade-in slide-in-from-top-4 duration-300">
+        <div className="md:hidden fixed inset-x-0 top-full bg-bg-primary/95 backdrop-blur-2xl border-b border-white/10 px-6 py-8 flex flex-col gap-4">
           {navItems.map((item) => (
             <a
               key={item.label}
-              href={item.href}
+              href={`/${item.href}`}
               onClick={(e) => scrollToSection(e, item.href)}
               className="flex items-center justify-between py-3 border-b border-white/5 font-display text-base tracking-wider uppercase text-text-secondary hover:text-accent"
             >
@@ -113,7 +126,7 @@ export const Header: React.FC = () => {
           ))}
           <div className="pt-4">
             <a
-              href="#contact"
+              href="/#contact"
               onClick={(e) => scrollToSection(e, '#contact')}
               className="block w-full text-center py-3 bg-accent text-black font-bold uppercase tracking-wider rounded-full"
             >

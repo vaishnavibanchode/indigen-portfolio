@@ -1,10 +1,13 @@
-import React, { useState, useRef, useEffect } from 'react'
-import { HeroCanvas } from '@/components/canvas/HeroCanvas'
+import React, { useState, useRef, useEffect, Suspense, lazy } from 'react'
+import { CanvasFallback } from '@/components/canvas/CanvasFallback'
 import { PillTag } from '@/components/common/PillTag'
 import { GridOverlay } from '@/components/common/GridOverlay'
-import { setCursor } from '@/components/common/CustomCursor'
-import gsap from 'gsap'
+import { setCursor } from '@/lib/cursor'
+import { gsap, SplitText, useGSAP } from '@/lib/gsap'
+import { useIsLowPowerDevice, usePrefersReducedMotion } from '@/hooks/useMediaQuery'
 import { ArrowDownRight, Sparkles } from 'lucide-react'
+
+const LazyHeroCanvas = lazy(() => import('@/components/canvas/HeroCanvas'))
 
 interface FloatingBadge {
   id: string
@@ -19,7 +22,7 @@ const BADGES: FloatingBadge[] = [
   {
     id: 'shopify',
     label: '[shopify]',
-    desc: 'High-conversion D2C stores & headless Shopify architecture',
+    desc: 'High-conversion D2C stores & custom Shopify architecture',
     top: '20%',
     left: '12%',
     gridCellIndex: 0,
@@ -27,7 +30,7 @@ const BADGES: FloatingBadge[] = [
   {
     id: 'websites',
     label: '[websites]',
-    desc: 'Bespoke Next.js & React platforms with award-winning UX',
+    desc: 'Bespoke React & Next.js platforms engineered for speed',
     top: '26%',
     left: '78%',
     gridCellIndex: 3,
@@ -59,7 +62,7 @@ const BADGES: FloatingBadge[] = [
   {
     id: 'ai',
     label: '[ai]',
-    desc: 'Autonomous agentic pipelines & LLM integrations',
+    desc: 'Practical agentic workflows & LLM product integrations',
     top: '70%',
     left: '76%',
     gridCellIndex: 2,
@@ -67,7 +70,7 @@ const BADGES: FloatingBadge[] = [
   {
     id: 'branding',
     label: '[branding]',
-    desc: 'Visual identity systems, typography & digital design guides',
+    desc: 'Visual identity systems, typography & UI design kits',
     top: '36%',
     left: '48%',
     gridCellIndex: 1,
@@ -81,60 +84,93 @@ export const Hero: React.FC = () => {
   const taglineRef = useRef<HTMLParagraphElement>(null)
   const badgesRef = useRef<HTMLDivElement>(null)
   const pillsRef = useRef<HTMLDivElement>(null)
+  const isLowPower = useIsLowPowerDevice()
+  const prefersReduced = usePrefersReducedMotion()
 
-  useEffect(() => {
-    const ctx = gsap.context(() => {
-      // Hero entrance animations
-      const tl = gsap.timeline({ delay: 0.2 })
+  useGSAP(
+    () => {
+      if (prefersReduced) return
 
-      tl.from(wordmarkRef.current, {
-        y: 80,
-        opacity: 0,
-        scale: 0.95,
-        duration: 1.2,
-        ease: 'power4.out',
-      })
-      .from(taglineRef.current, {
-        y: 30,
-        opacity: 0,
-        duration: 0.8,
-        ease: 'power3.out',
-      }, '-=0.6')
-      .from(badgesRef.current?.children || [], {
-        scale: 0.8,
-        opacity: 0,
-        stagger: 0.08,
-        duration: 0.6,
-        ease: 'back.out(1.7)',
-      }, '-=0.5')
-      .from(pillsRef.current?.children || [], {
-        y: 20,
-        opacity: 0,
-        stagger: 0.1,
-        duration: 0.5,
-        ease: 'power2.out',
-      }, '-=0.3')
+      const tl = gsap.timeline({ delay: 0.15 })
 
-      // Subtle mouse parallax on hero elements
-      const handleMouseMove = (e: MouseEvent) => {
-        const { clientX, clientY } = e
-        const xOffset = (clientX / window.innerWidth - 0.5) * 30
-        const yOffset = (clientY / window.innerHeight - 0.5) * 30
-
-        gsap.to(badgesRef.current, {
-          x: xOffset,
-          y: yOffset,
-          duration: 1,
-          ease: 'power1.out',
+      if (wordmarkRef.current) {
+        const splitWordmark = SplitText.create(wordmarkRef.current, {
+          type: 'chars',
+          mask: 'chars',
+        })
+        tl.from(splitWordmark.chars, {
+          yPercent: 110,
+          opacity: 0,
+          stagger: 0.04,
+          duration: 0.9,
+          ease: 'power4.out',
         })
       }
 
-      window.addEventListener('mousemove', handleMouseMove)
-      return () => window.removeEventListener('mousemove', handleMouseMove)
-    }, containerRef)
+      if (taglineRef.current) {
+        tl.from(
+          taglineRef.current,
+          {
+            y: 28,
+            opacity: 0,
+            duration: 0.75,
+            ease: 'power3.out',
+          },
+          '-=0.45'
+        )
+      }
 
-    return () => ctx.revert()
-  }, [])
+      if (badgesRef.current?.children) {
+        tl.from(
+          badgesRef.current.children,
+          {
+            scale: 0.85,
+            opacity: 0,
+            stagger: 0.06,
+            duration: 0.55,
+            ease: 'back.out(1.6)',
+          },
+          '-=0.4'
+        )
+      }
+
+      if (pillsRef.current?.children) {
+        tl.from(
+          pillsRef.current.children,
+          {
+            y: 16,
+            opacity: 0,
+            stagger: 0.08,
+            duration: 0.45,
+            ease: 'power2.out',
+          },
+          '-=0.3'
+        )
+      }
+    },
+    { scope: containerRef, dependencies: [prefersReduced] }
+  )
+
+  useEffect(() => {
+    if (prefersReduced || isLowPower) return
+
+    const quickX = badgesRef.current
+      ? gsap.quickTo(badgesRef.current, 'x', { duration: 0.8, ease: 'power2.out' })
+      : null
+    const quickY = badgesRef.current
+      ? gsap.quickTo(badgesRef.current, 'y', { duration: 0.8, ease: 'power2.out' })
+      : null
+
+    const handleMouseMove = (e: MouseEvent) => {
+      const xOffset = (e.clientX / window.innerWidth - 0.5) * 26
+      const yOffset = (e.clientY / window.innerHeight - 0.5) * 26
+      quickX?.(xOffset)
+      quickY?.(yOffset)
+    }
+
+    window.addEventListener('mousemove', handleMouseMove, { passive: true })
+    return () => window.removeEventListener('mousemove', handleMouseMove)
+  }, [prefersReduced, isLowPower])
 
   return (
     <section
@@ -158,10 +194,16 @@ export const Hero: React.FC = () => {
         ))}
       </div>
 
-      {/* 3D Glass Centerpiece Layer */}
+      {/* 3D Glass Centerpiece Layer (Lazy-loaded on capable desktop devices) */}
       <div className="absolute inset-0 z-10 pointer-events-none flex items-center justify-center">
         <div className="w-[320px] h-[320px] sm:w-[500px] sm:h-[500px] md:w-[620px] md:h-[620px]">
-          <HeroCanvas />
+          {isLowPower ? (
+            <CanvasFallback />
+          ) : (
+            <Suspense fallback={<CanvasFallback />}>
+              <LazyHeroCanvas />
+            </Suspense>
+          )}
         </div>
       </div>
 
@@ -174,30 +216,32 @@ export const Hero: React.FC = () => {
               key={badge.id}
               style={{ top: badge.top, left: badge.left }}
               className="absolute -translate-x-1/2 -translate-y-1/2 pointer-events-auto group hidden sm:block"
-              onMouseEnter={() => {
-                setActiveBadge(badge)
-                setCursor('link')
-              }}
-              onMouseLeave={() => {
-                setActiveBadge(null)
-                setCursor('default')
-              }}
             >
-              {/* Bracketed Pill Label */}
-              <div
-                className={`px-3 py-1 rounded-full font-mono text-xs uppercase tracking-wider backdrop-blur-md transition-all duration-300 flex items-center gap-1.5 cursor-pointer select-none ${
+              <button
+                type="button"
+                onMouseEnter={() => {
+                  setActiveBadge(badge)
+                  setCursor('link')
+                }}
+                onMouseLeave={() => {
+                  setActiveBadge(null)
+                  setCursor('default')
+                }}
+                onFocus={() => setActiveBadge(badge)}
+                onBlur={() => setActiveBadge(null)}
+                aria-label={`${badge.id}: ${badge.desc}`}
+                className={`px-3 py-1 rounded-full font-mono text-xs uppercase tracking-wider backdrop-blur-md transition-all duration-300 flex items-center gap-1.5 cursor-pointer select-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent ${
                   isActive
-                    ? 'bg-accent text-black font-semibold shadow-[0_0_20px_rgba(255,90,31,0.6)] scale-110 border-accent'
+                    ? 'bg-accent text-black font-semibold shadow-[0_0_20px_rgba(255,90,31,0.6)] scale-110 border border-accent'
                     : 'glass-pill text-white/80 hover:text-white border-white/20'
                 }`}
               >
                 <span className="w-1.5 h-1.5 rounded-full bg-accent" />
                 <span>{badge.label}</span>
-              </div>
+              </button>
 
-              {/* Hover Tooltip Descriptor */}
               {isActive && (
-                <div className="absolute left-1/2 -translate-x-1/2 top-full mt-2.5 w-60 p-2.5 rounded-xl bg-black/90 border border-accent/40 backdrop-blur-xl shadow-2xl text-[11px] font-mono text-white/90 z-30 animate-in fade-in zoom-in-95 duration-200">
+                <div className="absolute left-1/2 -translate-x-1/2 top-full mt-2.5 w-60 p-2.5 rounded-xl bg-black/90 border border-accent/40 backdrop-blur-xl shadow-2xl text-[11px] font-mono text-white/90 z-30">
                   <div className="flex items-center gap-1.5 text-accent text-[9px] uppercase tracking-widest pb-1 border-b border-white/10">
                     <Sparkles className="w-2.5 h-2.5" />
                     <span>CAPABILITY</span>
@@ -226,15 +270,13 @@ export const Hero: React.FC = () => {
 
       {/* Center Hero Content (Wordmark + Tagline) */}
       <div className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center my-auto py-8 sm:py-16">
-        {/* Giant INDIGEN Wordmark */}
         <h1
           ref={wordmarkRef}
-          className="font-display font-black text-[14vw] sm:text-[13vw] lg:text-[140px] leading-none tracking-[-0.04em] text-white uppercase select-none transition-all duration-300"
+          className="font-display font-black text-[14vw] sm:text-[13vw] lg:text-[140px] leading-none tracking-[-0.04em] text-white uppercase select-none"
         >
-          <span className="text-white drop-shadow-[0_10px_35px_rgba(0,0,0,0.8)]">INDIGEN</span>
+          INDIGEN
         </h1>
 
-        {/* Tagline */}
         <p
           ref={taglineRef}
           className="mt-6 sm:mt-8 text-base sm:text-xl md:text-2xl font-light text-text-secondary max-w-2xl sm:max-w-3xl mx-auto leading-relaxed px-4"
@@ -247,9 +289,9 @@ export const Hero: React.FC = () => {
 
         {/* Mobile quick badges list */}
         <div className="sm:hidden flex flex-wrap justify-center gap-2 mt-6">
-          {['shopify', 'websites', 'crm', 'mobile apps', 'saas', 'ai', 'branding'].map((b) => (
-            <span key={b} className="text-[10px] font-mono glass-pill px-2.5 py-1 text-white/70">
-              [{b}]
+          {BADGES.map((b) => (
+            <span key={b.id} className="text-[10px] font-mono glass-pill px-2.5 py-1 text-white/70">
+              {b.label}
             </span>
           ))}
         </div>
@@ -258,17 +300,15 @@ export const Hero: React.FC = () => {
       {/* Bottom Section Controls: 3 Pill Tags (Design / Development / Marketing) */}
       <div className="relative z-20 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col sm:flex-row items-center justify-between gap-6 pt-6 border-t border-white/[0.08]">
-          {/* Three Pill Tags */}
           <div ref={pillsRef} className="flex flex-wrap items-center justify-center sm:justify-start gap-3">
             <PillTag>Design</PillTag>
             <PillTag>Development</PillTag>
             <PillTag>Marketing</PillTag>
           </div>
 
-          {/* Micro status ticker */}
           <div className="flex items-center gap-3 text-xs font-mono text-white/50">
             <span className="w-2 h-2 rounded-full bg-accent animate-pulse" />
-            <span>ACCEPTING NEW PROJECTS FOR Q1-Q2</span>
+            <span>NASHIK, INDIA // STUDIO</span>
             <ArrowDownRight className="w-3.5 h-3.5 text-accent" />
           </div>
         </div>

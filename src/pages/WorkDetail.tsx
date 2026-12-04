@@ -1,15 +1,23 @@
-import React, { useEffect } from 'react'
+import React, { useEffect, useRef } from 'react'
 import { useParams, Link, useNavigate } from 'react-router-dom'
 import { PROJECTS, type Project } from '@/data/projects'
 import { ProjectPlaceholderImage } from '@/components/common/ProjectPlaceholderImage'
 import { MagneticButton } from '@/components/common/MagneticButton'
 import { PillTag } from '@/components/common/PillTag'
-import { setCursor } from '@/components/common/CustomCursor'
-import { ArrowLeft, ArrowUpRight, ExternalLink, CheckCircle, ShieldAlert } from 'lucide-react'
+import { SplitHeading } from '@/components/common/SplitHeading'
+import { setCursor } from '@/lib/cursor'
+import { useFlipTransition } from '@/hooks/useFlipTransition'
+import { gsap, Flip, useGSAP } from '@/lib/gsap'
+import { usePrefersReducedMotion } from '@/hooks/useMediaQuery'
+import { ArrowLeft, ArrowUpRight, CheckCircle, ShieldAlert, Quote } from 'lucide-react'
 
 export const WorkDetail: React.FC = () => {
   const { slug } = useParams<{ slug: string }>()
   const navigate = useNavigate()
+  const containerRef = useRef<HTMLElement>(null)
+  const heroCoverRef = useRef<HTMLDivElement>(null)
+  const { consumeCardRect } = useFlipTransition()
+  const prefersReduced = usePrefersReducedMotion()
 
   const projectIndex = PROJECTS.findIndex((p: Project) => p.slug === slug)
   const project = PROJECTS[projectIndex]
@@ -18,11 +26,54 @@ export const WorkDetail: React.FC = () => {
     window.scrollTo(0, 0)
   }, [slug])
 
+  // GSAP Flip shared-element transition from clicked SelectedWork card into detail hero
+  useGSAP(
+    () => {
+      if (prefersReduced || !slug || !heroCoverRef.current) return
+
+      const sourceRect = consumeCardRect(slug)
+      const targetEl = heroCoverRef.current
+
+      if (sourceRect) {
+        const targetRect = targetEl.getBoundingClientRect()
+        const scaleX = sourceRect.width / targetRect.width
+        const scaleY = sourceRect.height / targetRect.height
+        const dx = sourceRect.left - targetRect.left + (sourceRect.width - targetRect.width) / 2
+        const dy = sourceRect.top - targetRect.top + (sourceRect.height - targetRect.height) / 2
+
+        const state = Flip.getState(targetEl)
+        gsap.set(targetEl, {
+          x: dx,
+          y: dy,
+          scaleX,
+          scaleY,
+          transformOrigin: 'center center',
+        })
+
+        Flip.from(state, {
+          duration: 0.85,
+          ease: 'power4.inOut',
+          clearProps: 'transform',
+        })
+      } else {
+        gsap.from(targetEl, {
+          y: 36,
+          opacity: 0,
+          duration: 0.8,
+          ease: 'power3.out',
+        })
+      }
+    },
+    { scope: containerRef, dependencies: [slug, prefersReduced] }
+  )
+
   if (!project) {
     return (
       <main className="min-h-screen pt-40 pb-20 px-4 text-center">
         <h1 className="font-display text-4xl text-white mb-4">Case Study Not Found</h1>
-        <p className="text-text-secondary mb-8">The requested project could not be located in our archive.</p>
+        <p className="text-text-secondary mb-8">
+          The requested project could not be located in our archive.
+        </p>
         <Link to="/">
           <MagneticButton variant="primary">Return Home</MagneticButton>
         </Link>
@@ -32,23 +83,30 @@ export const WorkDetail: React.FC = () => {
 
   const nextProject = PROJECTS[(projectIndex + 1) % PROJECTS.length]
 
+  const goToHomeHash = (hash: string) => {
+    navigate(`/${hash}`)
+  }
+
   return (
-    <main className="min-h-screen pt-32 pb-24 bg-bg-primary text-text-primary relative overflow-hidden">
-      {/* Background ambient lighting */}
+    <main
+      ref={containerRef}
+      className="min-h-screen pt-32 pb-24 bg-bg-primary text-text-primary relative overflow-hidden"
+    >
       <div className="absolute top-32 left-1/2 -translate-x-1/2 w-[700px] h-[700px] bg-accent/5 rounded-full blur-[140px] pointer-events-none" />
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Back Navigation Bar */}
         <div className="mb-12">
-          <Link
-            to="/#work"
+          <button
+            type="button"
+            onClick={() => goToHomeHash('#work')}
             onMouseEnter={() => setCursor('link')}
             onMouseLeave={() => setCursor('default')}
-            className="inline-flex items-center gap-2 text-xs font-mono tracking-widest uppercase text-text-secondary hover:text-accent transition-colors"
+            className="inline-flex items-center gap-2 text-xs font-mono tracking-widest uppercase text-text-secondary hover:text-accent transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>[BACK TO ALL PROJECTS]</span>
-          </Link>
+          </button>
         </div>
 
         {/* Project Header */}
@@ -59,23 +117,27 @@ export const WorkDetail: React.FC = () => {
             <span className="text-xs font-mono text-white/50">// {project.client}</span>
           </div>
 
-          <h1 className="font-display font-black text-4xl sm:text-6xl md:text-7xl text-white tracking-tight leading-tight">
+          <SplitHeading
+            as="h1"
+            type="words"
+            triggerOnScroll={false}
+            className="font-display font-black text-4xl sm:text-6xl md:text-7xl text-white tracking-tight leading-tight"
+          >
             {project.title}
-          </h1>
+          </SplitHeading>
 
           <p className="text-xl sm:text-2xl text-text-secondary font-light max-w-3xl leading-relaxed">
             {project.subtitle}
           </p>
 
-          {/* Quick Meta Grid */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6 pt-8 border-t border-white/[0.06] text-xs font-mono">
             <div>
               <span className="text-white/40 block mb-1">[ROLE]</span>
               <span className="text-white font-medium">{project.role}</span>
             </div>
             <div>
-              <span className="text-white/40 block mb-1">[TIMELINE]</span>
-              <span className="text-white font-medium">Completed in {project.year}</span>
+              <span className="text-white/40 block mb-1">[YEAR]</span>
+              <span className="text-white font-medium">{project.year}</span>
             </div>
             <div>
               <span className="text-white/40 block mb-1">[CATEGORY]</span>
@@ -88,18 +150,23 @@ export const WorkDetail: React.FC = () => {
           </div>
         </div>
 
-        {/* Hero Artwork / Showcase Card */}
-        <div className="my-12 rounded-3xl overflow-hidden border border-white/10 shadow-2xl">
+        {/* Hero Artwork / Shared-Element Flip Target */}
+        <div
+          ref={heroCoverRef}
+          data-flip-id={`project-cover-${project.slug}`}
+          className="my-12 rounded-3xl overflow-hidden border border-white/10 shadow-2xl will-change-transform"
+        >
           <ProjectPlaceholderImage
             title={project.title}
             category={project.category}
             year={project.year}
             slug={project.slug}
+            alt={`${project.title} hero showcase placeholder`}
             className="min-h-[380px] sm:min-h-[500px]"
           />
         </div>
 
-        {/* Deep Dive Content: Challenge & Solution */}
+        {/* Overview & Challenge / Solution */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 py-12 border-b border-white/[0.08]">
           <div className="lg:col-span-4 space-y-4">
             <span className="text-xs font-mono tracking-widest text-accent uppercase">
@@ -109,12 +176,11 @@ export const WorkDetail: React.FC = () => {
               Engineering the solution.
             </h2>
             <p className="text-sm text-text-secondary leading-relaxed">
-              Every system we build starts with deep architectural modeling to eliminate bottlenecks before scaling.
+              {project.description}
             </p>
           </div>
 
           <div className="lg:col-span-8 space-y-10">
-            {/* The Challenge */}
             <div className="glass-card p-8 rounded-2xl space-y-3">
               <div className="flex items-center gap-2 text-xs font-mono text-accent uppercase tracking-wider">
                 <ShieldAlert className="w-4 h-4" />
@@ -125,7 +191,6 @@ export const WorkDetail: React.FC = () => {
               </p>
             </div>
 
-            {/* The Solution */}
             <div className="glass-card p-8 rounded-2xl space-y-3 border-accent/30">
               <div className="flex items-center gap-2 text-xs font-mono text-white/90 uppercase tracking-wider">
                 <CheckCircle className="w-4 h-4 text-accent" />
@@ -136,7 +201,6 @@ export const WorkDetail: React.FC = () => {
               </p>
             </div>
 
-            {/* Tech Stack Matrix */}
             <div className="space-y-3">
               <span className="text-xs font-mono tracking-widest text-white/40 uppercase">
                 [TECHNOLOGY STACK USED]
@@ -155,14 +219,37 @@ export const WorkDetail: React.FC = () => {
           </div>
         </div>
 
-        {/* Results & Verification Section (With clearly marked TODO placeholders) */}
+        {/* Project Gallery (Placeholder Frames) */}
+        {project.gallery.length > 0 && (
+          <div className="py-12 border-b border-white/[0.08] space-y-6">
+            <div className="flex items-center gap-2 text-xs font-mono text-accent uppercase tracking-widest">
+              <span>[INTERFACE GALLERY // PLACEHOLDER SCREENS]</span>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {project.gallery.map((galleryPath, gIdx) => (
+                <div key={galleryPath} className="rounded-2xl overflow-hidden border border-white/10">
+                  <ProjectPlaceholderImage
+                    title={`${project.title} — Screen 0${gIdx + 1}`}
+                    category={project.category}
+                    year={project.year}
+                    slug={`${project.slug}-screen-0${gIdx + 1}`}
+                    alt={`${project.title} interface gallery screen ${gIdx + 1} placeholder`}
+                    className="min-h-[260px]"
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Results & Verification Section (TODO placeholders only, no invented stats) */}
         <div className="py-12 border-b border-white/[0.08] space-y-6">
           <div className="flex items-center gap-2 text-xs font-mono text-accent uppercase tracking-widest">
             <span>[METRICS & VERIFICATION DATA]</span>
           </div>
 
           <h3 className="font-display font-bold text-2xl text-white">
-            Performance Benchmarks & Deliverables
+            Verified Outcomes & Benchmarks
           </h3>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -174,12 +261,25 @@ export const WorkDetail: React.FC = () => {
                 <div className="font-mono text-xs text-accent uppercase">
                   [BENCHMARK 0{rIdx + 1}]
                 </div>
-                <p className="text-sm font-mono text-text-secondary">
-                  {res}
-                </p>
+                <p className="text-sm font-mono text-text-secondary">{res}</p>
               </div>
             ))}
           </div>
+
+          {project.testimonial && (
+            <div className="mt-8 p-8 rounded-2xl border border-dashed border-white/20 bg-white/[0.02] space-y-3">
+              <div className="flex items-center gap-2 text-xs font-mono text-accent uppercase">
+                <Quote className="w-4 h-4" />
+                <span>[CLIENT TESTIMONIAL PLACEHOLDER]</span>
+              </div>
+              <p className="text-base font-mono text-text-secondary italic">
+                "{project.testimonial.quote}"
+              </p>
+              <div className="text-xs font-mono text-white/50">
+                — {project.testimonial.author}, {project.testimonial.role}
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Next Project Footer Bar */}
@@ -203,13 +303,16 @@ export const WorkDetail: React.FC = () => {
             </div>
           </Link>
 
-          <a href="/#contact">
-            <MagneticButton variant="primary">
-              Start a Similar Project
-            </MagneticButton>
-          </a>
+          <MagneticButton
+            variant="primary"
+            onClick={() => goToHomeHash('#contact')}
+          >
+            Start a Similar Project
+          </MagneticButton>
         </div>
       </div>
     </main>
   )
 }
+
+export default WorkDetail

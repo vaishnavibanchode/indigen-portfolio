@@ -1,16 +1,15 @@
-import React, { useRef, useEffect } from 'react'
-import { setCursor } from '@/components/common/CustomCursor'
+import React, { useRef } from 'react'
+import { SplitHeading } from '@/components/common/SplitHeading'
+import { setCursor } from '@/lib/cursor'
+import { gsap, useGSAP } from '@/lib/gsap'
+import { usePrefersReducedMotion } from '@/hooks/useMediaQuery'
 import { Search, PenTool, Terminal, Rocket, LifeBuoy } from 'lucide-react'
-import gsap from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
-
-gsap.registerPlugin(ScrollTrigger)
 
 interface ProcessStep {
   number: string
   phase: string
   title: string
-  timeline: string
+  stageTag: string
   description: string
   deliverable: string
   icon: React.ElementType
@@ -19,10 +18,10 @@ interface ProcessStep {
 const STEPS: ProcessStep[] = [
   {
     number: '01',
-    phase: 'DISCOVERY',
+    phase: 'DISCOVER',
     title: 'Audit & Technical Specification',
-    timeline: 'Week 1',
-    description: 'We deep dive into your business bottlenecks, technical debt, and revenue targets to define a clear architectural blueprint and roadmap.',
+    stageTag: 'Phase 01',
+    description: 'We examine business bottlenecks, user journeys, and system requirements to define a concrete architectural blueprint.',
     deliverable: 'Technical Architecture Plan & Scope Doc',
     icon: Search,
   },
@@ -30,82 +29,89 @@ const STEPS: ProcessStep[] = [
     number: '02',
     phase: 'DESIGN',
     title: 'Interface Prototyping & UX Systems',
-    timeline: 'Weeks 2–3',
-    description: 'Creation of bespoke, high-fidelity Figma components, motion choreography specifications, and responsive UI layouts.',
+    stageTag: 'Phase 02',
+    description: 'Creation of bespoke Figma design tokens, motion choreography notes, and responsive layouts tailored to your brand.',
     deliverable: 'Figma Design System & Interactive Prototype',
     icon: PenTool,
   },
   {
     number: '03',
     phase: 'DEVELOP',
-    title: 'Full-Stack Engineering & Micro-Interactions',
-    timeline: 'Weeks 3–6',
-    description: 'Clean TypeScript frontend (Next.js/React) paired with robust APIs and databases. 60fps animations, accessible DOM, and zero lint warnings.',
-    deliverable: 'Staging Environment & CI/CD Pipeline',
+    title: 'Full-Stack Engineering & Motion',
+    stageTag: 'Phase 03',
+    description: 'Clean TypeScript frontend paired with resilient APIs and databases. Accessible DOM, smooth motion, and strict code quality.',
+    deliverable: 'Staging Environment & Source Code',
     icon: Terminal,
   },
   {
     number: '04',
     phase: 'DEPLOY',
-    title: 'QA, Speed Optimization & Production Launch',
-    timeline: 'Week 7',
-    description: 'Rigorous cross-browser testing, Core Web Vitals audit (Lighthouse 90+), SSL security checks, and zero-downtime DNS deployment.',
-    deliverable: 'Live Production URL & Cloud Infrastructure',
+    title: 'QA, Speed Tuning & Production Launch',
+    stageTag: 'Phase 04',
+    description: 'Cross-device testing, asset optimization, SSL security checks, and clean DNS rollout into live production.',
+    deliverable: 'Live Production Deployment & Checklist',
     icon: Rocket,
   },
   {
     number: '05',
     phase: 'SUPPORT',
-    title: 'Post-Launch Iteration & Scaled Growth',
-    timeline: 'Ongoing',
-    description: 'Dedicated engineering hours, conversion rate telemetry, bug fixes, feature expansion, and continuous performance monitoring.',
-    deliverable: 'Monthly Performance Reports & Feature Sprints',
+    title: 'Post-Launch Iteration & Maintenance',
+    stageTag: 'Phase 05',
+    description: 'Ongoing technical support, feature iterations, dependency updates, and reliability monitoring as your traffic grows.',
+    deliverable: 'Ongoing Maintenance & Feature Sprints',
     icon: LifeBuoy,
   },
 ]
 
 export const Process: React.FC = () => {
   const containerRef = useRef<HTMLDivElement>(null)
+  const timelineRef = useRef<HTMLDivElement>(null)
   const lineRef = useRef<SVGLineElement>(null)
+  const prefersReduced = usePrefersReducedMotion()
 
-  useEffect(() => {
-    const ctx = gsap.context(() => {
-      // Animate vertical line draw on scroll
-      if (lineRef.current) {
-        gsap.fromTo(
-          lineRef.current,
-          { strokeDashoffset: 1000 },
-          {
-            strokeDashoffset: 0,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: containerRef.current,
-              start: 'top 60%',
-              end: 'bottom 85%',
-              scrub: 0.5,
-            },
-          }
-        )
+  useGSAP(
+    () => {
+      if (prefersReduced) {
+        if (lineRef.current) {
+          lineRef.current.style.strokeDashoffset = '0'
+        }
+        return
       }
 
-      // Step cards staggered slide-in
+      if (lineRef.current && timelineRef.current) {
+        const lineHeight = timelineRef.current.offsetHeight || 1600
+        lineRef.current.setAttribute('stroke-dasharray', `${lineHeight}`)
+        lineRef.current.setAttribute('stroke-dashoffset', `${lineHeight}`)
+
+        gsap.to(lineRef.current, {
+          strokeDashoffset: 0,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: timelineRef.current,
+            start: 'top 65%',
+            end: 'bottom 80%',
+            scrub: 0.4,
+          },
+        })
+      }
+
       const steps = gsap.utils.toArray<HTMLElement>('.process-node')
       steps.forEach((step) => {
         gsap.from(step, {
           scrollTrigger: {
             trigger: step,
-            start: 'top 80%',
+            start: 'top 82%',
+            once: true,
           },
-          x: 40,
+          x: 36,
           opacity: 0,
-          duration: 0.8,
+          duration: 0.75,
           ease: 'power3.out',
         })
       })
-    }, containerRef)
-
-    return () => ctx.revert()
-  }, [])
+    },
+    { scope: containerRef, dependencies: [prefersReduced] }
+  )
 
   return (
     <section
@@ -117,33 +123,37 @@ export const Process: React.FC = () => {
         {/* Header */}
         <div className="space-y-4 max-w-3xl mb-20">
           <div className="flex items-center gap-2 font-mono text-xs tracking-widest text-accent uppercase">
-            <span>[04 // EXECUTION PROTOCOL]</span>
+            <span>[05 // EXECUTION PROTOCOL]</span>
             <span className="w-8 h-[1px] bg-accent/40" />
           </div>
 
-          <h2 className="font-display font-black text-3xl sm:text-5xl md:text-6xl tracking-tight text-white leading-tight">
+          <SplitHeading
+            as="h2"
+            type="words"
+            className="font-display font-black text-3xl sm:text-5xl md:text-6xl tracking-tight text-white leading-tight"
+          >
             Predictable delivery.{' '}
             <span className="text-accent underline decoration-accent/40 underline-offset-8">
               Zero guesswork.
             </span>
-          </h2>
+          </SplitHeading>
 
           <p className="text-text-secondary text-base sm:text-lg leading-relaxed pt-2">
-            Our structured 5-step engineering pipeline ensures on-time deployment and uncompromising software craftsmanship.
+            Our structured five-stage engineering pipeline from initial discovery to ongoing production support.
           </p>
         </div>
 
         {/* Process Timeline */}
-        <div className="relative pl-6 sm:pl-16">
+        <div ref={timelineRef} className="relative pl-6 sm:pl-16">
           {/* Vertical SVG drawing line */}
-          <div className="absolute left-6 sm:left-12 top-0 bottom-0 w-[2px]">
+          <div className="absolute left-6 sm:left-12 top-0 bottom-0 w-[2px]" aria-hidden="true">
             <svg className="w-full h-full overflow-visible">
               <line
                 x1="1"
                 y1="0"
                 x2="1"
                 y2="100%"
-                stroke="rgba(255,255,255,0.1)"
+                stroke="rgba(255,255,255,0.12)"
                 strokeWidth="2"
               />
               <line
@@ -154,8 +164,6 @@ export const Process: React.FC = () => {
                 y2="100%"
                 stroke="#FF5A1F"
                 strokeWidth="2"
-                strokeDasharray="1000"
-                strokeDashoffset="1000"
               />
             </svg>
           </div>
@@ -167,7 +175,7 @@ export const Process: React.FC = () => {
               return (
                 <div
                   key={step.number}
-                  className="process-node relative flex flex-col md:flex-row md:items-start gap-6 sm:gap-12 pl-8 sm:pl-12"
+                  className="process-node relative flex flex-col md:flex-row md:items-start gap-6 sm:gap-12 pl-8 sm:pl-12 will-change-transform"
                   onMouseEnter={() => setCursor('link')}
                   onMouseLeave={() => setCursor('default')}
                 >
@@ -190,7 +198,7 @@ export const Process: React.FC = () => {
 
                       <div className="flex items-center gap-2 text-xs font-mono text-white/50">
                         <Icon className="w-4 h-4 text-accent" />
-                        <span>{step.timeline}</span>
+                        <span>{step.stageTag}</span>
                       </div>
                     </div>
 

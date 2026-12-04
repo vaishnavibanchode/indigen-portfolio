@@ -1,40 +1,50 @@
 import React, { useRef, useEffect } from 'react'
 import { TECH_STACK, type TechItem } from '@/data/techStack'
+import { setCursor } from '@/lib/cursor'
 import { getLenis } from '@/lib/lenis'
-import gsap from 'gsap'
+import { gsap, useGSAP } from '@/lib/gsap'
+import { usePrefersReducedMotion } from '@/hooks/useMediaQuery'
 
 export const TechMarquee: React.FC = () => {
   const marqueeRef = useRef<HTMLDivElement>(null)
   const trackRef = useRef<HTMLDivElement>(null)
+  const tweenRef = useRef<gsap.core.Tween | null>(null)
+  const prefersReduced = usePrefersReducedMotion()
+
+  useGSAP(
+    () => {
+      const track = trackRef.current
+      if (!track || prefersReduced) return
+
+      tweenRef.current = gsap.to(track, {
+        xPercent: -50,
+        ease: 'none',
+        duration: 28,
+        repeat: -1,
+      })
+    },
+    { scope: marqueeRef, dependencies: [prefersReduced] }
+  )
 
   useEffect(() => {
-    const track = trackRef.current
-    if (!track) return
-
-    // Infinite GSAP marquee
-    const tween = gsap.to(track, {
-      xPercent: -50,
-      ease: 'none',
-      duration: 25,
-      repeat: -1,
-    })
-
-    // Listen to Lenis scroll velocity to dynamically accelerate the marquee
+    if (prefersReduced) return
     const lenis = getLenis()
     let velTimeout: ReturnType<typeof setTimeout>
 
-    const onScroll = (e: any) => {
+    const onScroll = (e: { velocity?: number }) => {
+      if (!tweenRef.current) return
       const velocity = Math.abs(e.velocity || 0)
-      const targetTimeScale = 1 + Math.min(velocity * 0.15, 4)
+      const targetTimeScale = 1 + Math.min(velocity * 0.16, 4)
 
-      gsap.to(tween, {
+      gsap.to(tweenRef.current, {
         timeScale: targetTimeScale,
         duration: 0.2,
       })
 
       clearTimeout(velTimeout)
       velTimeout = setTimeout(() => {
-        gsap.to(tween, {
+        if (!tweenRef.current) return
+        gsap.to(tweenRef.current, {
           timeScale: 1,
           duration: 0.8,
           ease: 'power2.out',
@@ -47,29 +57,42 @@ export const TechMarquee: React.FC = () => {
     }
 
     return () => {
-      tween.kill()
+      clearTimeout(velTimeout)
       if (lenis) {
         lenis.off('scroll', onScroll)
       }
     }
-  }, [])
+  }, [prefersReduced])
 
-  // Duplicate array for seamless infinite marquee loop
-  const items = [...TECH_STACK, ...TECH_STACK]
+  const items = prefersReduced ? TECH_STACK : [...TECH_STACK, ...TECH_STACK]
 
   return (
-    <div
+    <section
+      aria-label="Technology stack marquee"
       ref={marqueeRef}
+      onMouseEnter={() => {
+        setCursor('drag', 'STACK')
+        if (tweenRef.current) {
+          gsap.to(tweenRef.current, { timeScale: 0.35, duration: 0.4 })
+        }
+      }}
+      onMouseLeave={() => {
+        setCursor('default')
+        if (tweenRef.current) {
+          gsap.to(tweenRef.current, { timeScale: 1, duration: 0.4 })
+        }
+      }}
       className="relative py-12 sm:py-16 bg-[#040404] border-y border-white/[0.08] overflow-hidden select-none"
     >
       {/* Side gradient blur masks */}
       <div className="absolute left-0 top-0 bottom-0 w-24 sm:w-48 bg-gradient-to-r from-[#040404] to-transparent z-10 pointer-events-none" />
       <div className="absolute right-0 top-0 bottom-0 w-24 sm:w-48 bg-gradient-to-l from-[#040404] to-transparent z-10 pointer-events-none" />
 
-      {/* Marquee Track */}
       <div
         ref={trackRef}
-        className="flex items-center gap-6 sm:gap-10 whitespace-nowrap will-change-transform"
+        className={`flex items-center gap-6 sm:gap-10 whitespace-nowrap will-change-transform ${
+          prefersReduced ? 'flex-wrap justify-center px-6' : ''
+        }`}
       >
         {items.map((tech: TechItem, index: number) => (
           <div
@@ -86,6 +109,6 @@ export const TechMarquee: React.FC = () => {
           </div>
         ))}
       </div>
-    </div>
+    </section>
   )
 }

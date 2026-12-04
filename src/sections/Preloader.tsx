@@ -1,5 +1,7 @@
-import React, { useEffect, useRef, useState } from 'react'
-import gsap from 'gsap'
+import React, { useRef, useState } from 'react'
+import { gsap, useGSAP } from '@/lib/gsap'
+import { getLenis } from '@/lib/lenis'
+import { usePrefersReducedMotion } from '@/hooks/useMediaQuery'
 
 interface PreloaderProps {
   onComplete: () => void
@@ -12,93 +14,113 @@ export const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
   const bottomCurtainRef = useRef<HTMLDivElement>(null)
   const contentRef = useRef<HTMLDivElement>(null)
   const lettersRef = useRef<HTMLSpanElement[]>([])
+  const prefersReduced = usePrefersReducedMotion()
 
-  useEffect(() => {
-    // 0 to 100 counter simulation
-    const counterObj = { value: 0 }
-    const tl = gsap.timeline({
-      onComplete: () => {
-        // Exit curtain wipe
-        const exitTl = gsap.timeline({
-          onComplete: () => {
-            onComplete()
-          },
-        })
-
-        exitTl.to(contentRef.current, {
-          opacity: 0,
-          y: -20,
-          duration: 0.4,
-          ease: 'power2.in',
-        })
-        .to(topCurtainRef.current, {
-          yPercent: -100,
-          duration: 0.8,
-          ease: 'power4.inOut',
-        }, 'curtain')
-        .to(bottomCurtainRef.current, {
-          yPercent: 100,
-          duration: 0.8,
-          ease: 'power4.inOut',
-        }, 'curtain')
-      },
-    })
-
-    // Animate letters reveal
-    tl.fromTo(
-      lettersRef.current,
-      { y: 40, opacity: 0 },
-      {
-        y: 0,
-        opacity: 1,
-        duration: 0.6,
-        stagger: 0.06,
-        ease: 'power3.out',
+  useGSAP(
+    () => {
+      if (prefersReduced) {
+        onComplete()
+        return
       }
-    )
 
-    // Count 0 -> 100
-    tl.to(
-      counterObj,
-      {
-        value: 100,
-        duration: 1.4,
-        ease: 'power2.inOut',
-        onUpdate: () => {
-          setCount(Math.round(counterObj.value))
+      const lenis = getLenis()
+      lenis?.stop()
+
+      const counterObj = { value: 0 }
+      const tl = gsap.timeline({
+        onComplete: () => {
+          const exitTl = gsap.timeline({
+            onComplete: () => {
+              lenis?.start()
+              onComplete()
+            },
+          })
+
+          exitTl
+            .to(contentRef.current, {
+              opacity: 0,
+              y: -20,
+              duration: 0.35,
+              ease: 'power2.in',
+            })
+            .to(
+              topCurtainRef.current,
+              {
+                yPercent: -100,
+                duration: 0.75,
+                ease: 'power4.inOut',
+              },
+              'curtain'
+            )
+            .to(
+              bottomCurtainRef.current,
+              {
+                yPercent: 100,
+                duration: 0.75,
+                ease: 'power4.inOut',
+              },
+              'curtain'
+            )
         },
-      },
-      '-=0.3'
-    )
+      })
 
-    return () => {
-      tl.kill()
-    }
-  }, [onComplete])
+      tl.fromTo(
+        lettersRef.current,
+        { yPercent: 110, opacity: 0 },
+        {
+          yPercent: 0,
+          opacity: 1,
+          duration: 0.55,
+          stagger: 0.055,
+          ease: 'power3.out',
+        }
+      ).to(
+        counterObj,
+        {
+          value: 100,
+          duration: 1.25,
+          ease: 'power2.inOut',
+          onUpdate: () => {
+            setCount(Math.round(counterObj.value))
+          },
+        },
+        '-=0.25'
+      )
+
+      return () => {
+        lenis?.start()
+      }
+    },
+    { scope: containerRef, dependencies: [prefersReduced] }
+  )
+
+  if (prefersReduced) return null
 
   const letters = 'INDIGEN'.split('')
 
   return (
     <div
       ref={containerRef}
+      role="status"
+      aria-label="Loading Indigen Services portfolio"
       className="fixed inset-0 z-[9999] pointer-events-auto flex flex-col justify-between overflow-hidden"
     >
       {/* Top Half Curtain */}
       <div
         ref={topCurtainRef}
-        className="absolute top-0 left-0 right-0 h-1/2 bg-[#050505] border-b border-white/[0.08] z-10"
+        className="absolute top-0 left-0 right-0 h-1/2 bg-[#050505] border-b border-white/[0.12] z-10 will-change-transform"
       />
 
       {/* Bottom Half Curtain */}
       <div
         ref={bottomCurtainRef}
-        className="absolute bottom-0 left-0 right-0 h-1/2 bg-[#050505] border-t border-white/[0.08] z-10"
+        className="absolute bottom-0 left-0 right-0 h-1/2 bg-[#050505] border-t border-white/[0.12] z-10 will-change-transform"
       />
 
       {/* Center Content */}
       <div
         ref={contentRef}
-        className="relative z-20 w-full h-full flex flex-col justify-between p-6 sm:p-12 select-none"
+        className="relative z-20 w-full h-full flex flex-col justify-between p-6 sm:p-12 select-none will-change-transform"
       >
         {/* Top Diagnostic Badges */}
         <div className="flex items-center justify-between text-[11px] font-mono tracking-widest text-text-secondary uppercase">
@@ -128,7 +150,7 @@ export const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
           <div className="flex items-center justify-center gap-3">
             <span className="text-accent font-mono text-xs">[</span>
             <span className="font-mono text-sm tracking-widest text-white/90">
-              INITIALIZING CREATIVE ENGINE
+              INITIALIZING STUDIO ENGINE
             </span>
             <span className="text-accent font-mono text-xs">]</span>
           </div>
@@ -137,7 +159,7 @@ export const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
         {/* Bottom Bar: Numerical Progress */}
         <div className="flex items-end justify-between border-t border-white/10 pt-4">
           <div className="font-mono text-xs text-text-secondary">
-            <span>AWWWARDS-LEVEL PORTFOLIO // 2026</span>
+            <span>INDIGEN SERVICES // NASHIK, INDIA</span>
           </div>
 
           <div className="flex items-baseline gap-1 font-mono">

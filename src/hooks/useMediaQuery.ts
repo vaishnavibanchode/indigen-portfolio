@@ -1,19 +1,16 @@
-import { useEffect, useState } from 'react'
+import { useSyncExternalStore } from 'react'
 
 export function useMediaQuery(query: string): boolean {
-  const [matches, setMatches] = useState<boolean>(false)
-
-  useEffect(() => {
-    const media = window.matchMedia(query)
-    if (media.matches !== matches) {
-      setMatches(media.matches)
-    }
-    const listener = () => setMatches(media.matches)
-    media.addEventListener('change', listener)
-    return () => media.removeEventListener('change', listener)
-  }, [matches, query])
-
-  return matches
+  return useSyncExternalStore(
+    (callback) => {
+      if (typeof window === 'undefined') return () => {}
+      const media = window.matchMedia(query)
+      media.addEventListener('change', callback)
+      return () => media.removeEventListener('change', callback)
+    },
+    () => (typeof window !== 'undefined' ? window.matchMedia(query).matches : false),
+    () => false
+  )
 }
 
 export function usePrefersReducedMotion(): boolean {
@@ -22,4 +19,15 @@ export function usePrefersReducedMotion(): boolean {
 
 export function useIsMobile(): boolean {
   return useMediaQuery('(max-width: 768px)')
+}
+
+export function useIsLowPowerDevice(): boolean {
+  const isMobile = useIsMobile()
+  const prefersReduced = usePrefersReducedMotion()
+  const lowCores =
+    typeof navigator !== 'undefined' &&
+    'hardwareConcurrency' in navigator &&
+    navigator.hardwareConcurrency <= 2
+
+  return isMobile || prefersReduced || lowCores
 }

@@ -1,45 +1,69 @@
-import React, { useRef, useEffect, useState } from 'react'
+import React, { useRef, useState } from 'react'
 import { SERVICES, type ServiceItem } from '@/data/services'
 import { PillTag } from '@/components/common/PillTag'
 import { MagneticButton } from '@/components/common/MagneticButton'
-import { setCursor } from '@/components/common/CustomCursor'
+import { SplitHeading } from '@/components/common/SplitHeading'
+import { setCursor } from '@/lib/cursor'
+import { gsap, ScrollTrigger, useGSAP } from '@/lib/gsap'
+import { usePrefersReducedMotion } from '@/hooks/useMediaQuery'
 import { ArrowUpRight, Check } from 'lucide-react'
-import gsap from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
-
-gsap.registerPlugin(ScrollTrigger)
 
 export const Services: React.FC = () => {
   const containerRef = useRef<HTMLDivElement>(null)
+  const progressBarRef = useRef<HTMLDivElement>(null)
   const [activeIndex, setActiveIndex] = useState(0)
+  const prefersReduced = usePrefersReducedMotion()
 
-  useEffect(() => {
-    const ctx = gsap.context(() => {
-      // Sticky card stacking effect
+  useGSAP(
+    () => {
       const cards = gsap.utils.toArray<HTMLElement>('.service-card')
+      if (cards.length === 0) return
 
+      // Track active index across all 7 cards (01..07)
       cards.forEach((card, index) => {
-        if (index < cards.length - 1) {
+        ScrollTrigger.create({
+          trigger: card,
+          start: 'top 35%',
+          end: 'bottom 35%',
+          onEnter: () => setActiveIndex(index),
+          onEnterBack: () => setActiveIndex(index),
+        })
+
+        if (!prefersReduced && index < cards.length - 1) {
           gsap.to(card, {
             scrollTrigger: {
               trigger: card,
               start: 'top 15%',
               end: 'bottom 15%',
               scrub: true,
-              onEnter: () => setActiveIndex(index),
-              onEnterBack: () => setActiveIndex(index),
             },
-            scale: 0.94 - (cards.length - 1 - index) * 0.015,
-            opacity: 0.4,
-            filter: 'blur(4px)',
+            scale: 0.94 - (cards.length - 1 - index) * 0.01,
+            opacity: 0.45,
             transformOrigin: 'top center',
           })
         }
       })
-    }, containerRef)
 
-    return () => ctx.revert()
-  }, [])
+      // Overall section progress bar (scaleX transform only)
+      if (!prefersReduced && progressBarRef.current) {
+        gsap.fromTo(
+          progressBarRef.current,
+          { scaleX: 1 / SERVICES.length },
+          {
+            scaleX: 1,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: containerRef.current,
+              start: 'top 20%',
+              end: 'bottom 80%',
+              scrub: true,
+            },
+          }
+        )
+      }
+    },
+    { scope: containerRef, dependencies: [prefersReduced] }
+  )
 
   return (
     <section
@@ -48,26 +72,37 @@ export const Services: React.FC = () => {
       className="relative py-28 sm:py-36 bg-bg-primary border-t border-white/[0.08]"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        {/* Sticky Header with Live Counter & Progress */}
+        {/* Sticky Header with Live Counter & Progress Bar */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-16 sm:mb-20 pb-8 border-b border-white/[0.08] sticky top-20 bg-bg-primary/90 backdrop-blur-xl z-30 pt-4">
           <div className="space-y-3">
             <div className="flex items-center gap-2 font-mono text-xs tracking-widest text-accent uppercase">
               <span>[03 // CAPABILITIES & SERVICES]</span>
               <span className="w-8 h-[1px] bg-accent/40" />
             </div>
-            <h2 className="font-display font-black text-3xl sm:text-5xl text-white tracking-tight">
+            <SplitHeading
+              as="h2"
+              type="words"
+              className="font-display font-black text-3xl sm:text-5xl text-white tracking-tight"
+            >
               Crafted for high-growth ventures.
-            </h2>
+            </SplitHeading>
           </div>
 
-          {/* Active Service Counter */}
-          <div className="flex items-center gap-4">
-            <div className="font-mono text-xs text-text-secondary">
-              SERVICE PROGRESS
+          {/* Active Service Counter + Progress Bar */}
+          <div className="flex flex-col items-start md:items-end gap-2 min-w-[180px]">
+            <div className="flex items-center gap-4">
+              <span className="font-mono text-xs text-text-secondary">SERVICE</span>
+              <div className="flex items-baseline gap-1 font-display font-bold text-2xl text-accent">
+                <span>0{activeIndex + 1}</span>
+                <span className="text-white/30 text-sm font-normal">/ 0{SERVICES.length}</span>
+              </div>
             </div>
-            <div className="flex items-baseline gap-1 font-display font-bold text-2xl text-accent">
-              <span>0{activeIndex + 1}</span>
-              <span className="text-white/30 text-sm font-normal">/ 0{SERVICES.length}</span>
+            <div className="w-full h-[2px] bg-white/10 overflow-hidden rounded-full">
+              <div
+                ref={progressBarRef}
+                className="h-full w-full bg-accent origin-left will-change-transform"
+                style={{ transform: `scaleX(${(activeIndex + 1) / SERVICES.length})` }}
+              />
             </div>
           </div>
         </div>
@@ -77,7 +112,7 @@ export const Services: React.FC = () => {
           {SERVICES.map((service: ServiceItem, index: number) => (
             <div
               key={service.id}
-              className="service-card sticky top-32 glass-panel p-8 sm:p-12 md:p-16 rounded-3xl border border-white/[0.12] bg-[#0A0A0A]/95 backdrop-blur-2xl shadow-2xl transition-all duration-300"
+              className="service-card sticky top-36 glass-panel p-8 sm:p-12 md:p-16 rounded-3xl border border-white/[0.12] bg-[#0A0A0A]/95 backdrop-blur-2xl shadow-2xl will-change-transform"
               style={{
                 zIndex: index + 10,
               }}
@@ -85,7 +120,6 @@ export const Services: React.FC = () => {
               onMouseLeave={() => setCursor('default')}
             >
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-                {/* Left Col: Number, Badge, Title */}
                 <div className="lg:col-span-5 space-y-6">
                   <div className="flex items-center gap-4">
                     <span className="font-mono text-4xl sm:text-5xl font-black text-accent">
@@ -116,9 +150,7 @@ export const Services: React.FC = () => {
                   </div>
                 </div>
 
-                {/* Right Col: Features & Deliverables */}
                 <div className="lg:col-span-7 space-y-8 bg-white/[0.02] border border-white/[0.06] p-6 sm:p-8 rounded-2xl">
-                  {/* Features Matrix */}
                   <div>
                     <div className="text-[11px] font-mono tracking-widest text-white/40 uppercase mb-4">
                       [CORE ARCHITECTURE & CAPABILITIES]
@@ -138,7 +170,6 @@ export const Services: React.FC = () => {
                     </div>
                   </div>
 
-                  {/* Deliverables tags */}
                   <div className="pt-6 border-t border-white/[0.08]">
                     <div className="text-[11px] font-mono tracking-widest text-white/40 uppercase mb-3">
                       [CLIENT DELIVERABLES]

@@ -37,6 +37,11 @@ html, body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
 ::selection {
   background-color: var(--accent);
   color: #050505;
@@ -124,4 +129,13 @@ html.lenis, html.lenis body {
   background: linear-gradient(135deg, #FF7A3D 0%, #FF5A1F 60%, #E0430A 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
