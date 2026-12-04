@@ -82,28 +82,28 @@ export const TechMarquee: React.FC = () => {
           gsap.to(tweenRef.current, { timeScale: 1, duration: 0.4 })
         }
       }}
-      className="relative py-12 sm:py-16 bg-[#040404] border-y border-white/[0.08] overflow-hidden select-none"
+      className="relative py-10 sm:py-14 lg:py-16 bg-[#040404] border-y border-white/[0.08] overflow-hidden select-none"
     >
       {/* Side gradient blur masks */}
-      <div className="absolute left-0 top-0 bottom-0 w-24 sm:w-48 bg-gradient-to-r from-[#040404] to-transparent z-10 pointer-events-none" />
-      <div className="absolute right-0 top-0 bottom-0 w-24 sm:w-48 bg-gradient-to-l from-[#040404] to-transparent z-10 pointer-events-none" />
+      <div className="absolute left-0 top-0 bottom-0 w-10 sm:w-28 lg:w-48 bg-gradient-to-r from-[#040404] to-transparent z-10 pointer-events-none" />
+      <div className="absolute right-0 top-0 bottom-0 w-10 sm:w-28 lg:w-48 bg-gradient-to-l from-[#040404] to-transparent z-10 pointer-events-none" />
 
       <div
         ref={trackRef}
-        className={`flex items-center gap-6 sm:gap-10 whitespace-nowrap will-change-transform ${
-          prefersReduced ? 'flex-wrap justify-center px-6' : ''
+        className={`flex items-center gap-4 sm:gap-6 lg:gap-10 whitespace-nowrap will-change-transform ${
+          prefersReduced ? 'flex-wrap justify-center px-4 sm:px-6' : ''
         }`}
       >
         {items.map((tech: TechItem, index: number) => (
           <div
             key={`${tech.name}-${index}`}
-            className="flex items-center gap-3 px-5 py-2.5 rounded-full border border-white/[0.08] bg-white/[0.02] hover:border-accent/50 hover:bg-white/[0.05] transition-colors"
+            className="flex items-center gap-2.5 sm:gap-3 px-4 sm:px-5 py-2 sm:py-2.5 rounded-full border border-white/[0.08] bg-white/[0.02] hover:border-accent/50 hover:bg-white/[0.05] transition-colors shrink-0"
           >
             <span className="w-1.5 h-1.5 rounded-full bg-accent" />
-            <span className="font-display font-bold text-sm sm:text-base text-white tracking-wider">
+            <span className="font-display font-bold text-xs sm:text-sm lg:text-base text-white tracking-wider">
               {tech.name}
             </span>
-            <span className="font-mono text-[10px] text-white/30 uppercase tracking-widest pl-1">
+            <span className="font-mono text-[9px] sm:text-[10px] text-white/30 uppercase tracking-widest pl-1">
               [{tech.category}]
             </span>
           </div>

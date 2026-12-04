@@ -120,19 +120,19 @@ export const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
       {/* Center Content */}
       <div
         ref={contentRef}
-        className="relative z-20 w-full h-full flex flex-col justify-between p-6 sm:p-12 select-none will-change-transform"
+        className="relative z-20 w-full h-full flex flex-col justify-between p-5 sm:p-10 md:p-12 select-none will-change-transform"
       >
         {/* Top Diagnostic Badges */}
-        <div className="flex items-center justify-between text-[11px] font-mono tracking-widest text-text-secondary uppercase">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[10px] sm:text-[11px] font-mono tracking-widest text-text-secondary uppercase">
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-accent animate-ping" />
             <span>[SYS_INIT: ONLINE]</span>
           </div>
-          <div>[LOC: 20.0059° N, 73.7898° E // NASHIK]</div>
+          <div className="text-white/50">[20.0059° N, 73.7898° E // NASHIK]</div>
         </div>
 
         {/* Center: Brand Letters + Progress Counter */}
-        <div className="text-center space-y-6">
+        <div className="text-center space-y-4 sm:space-y-6 px-2">
           <div className="overflow-hidden flex justify-center items-center gap-1 sm:gap-3">
             {letters.map((char, index) => (
               <span
@@ -140,16 +140,16 @@ export const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
                 ref={(el) => {
                   if (el) lettersRef.current[index] = el
                 }}
-                className="font-display font-black text-4xl sm:text-7xl md:text-8xl tracking-tight text-white inline-block"
+                className="font-display font-black text-[11vw] sm:text-7xl md:text-8xl tracking-tight text-white inline-block"
               >
                 {char}
               </span>
             ))}
           </div>
 
-          <div className="flex items-center justify-center gap-3">
+          <div className="flex items-center justify-center gap-2 sm:gap-3">
             <span className="text-accent font-mono text-xs">[</span>
-            <span className="font-mono text-sm tracking-widest text-white/90">
+            <span className="font-mono text-[11px] sm:text-sm tracking-widest text-white/90">
               INITIALIZING STUDIO ENGINE
             </span>
             <span className="text-accent font-mono text-xs">]</span>
@@ -157,13 +157,13 @@ export const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
         </div>
 
         {/* Bottom Bar: Numerical Progress */}
-        <div className="flex items-end justify-between border-t border-white/10 pt-4">
-          <div className="font-mono text-xs text-text-secondary">
+        <div className="flex items-end justify-between gap-4 border-t border-white/10 pt-4">
+          <div className="font-mono text-[10px] sm:text-xs text-text-secondary">
             <span>INDIGEN SERVICES // NASHIK, INDIA</span>
           </div>
 
-          <div className="flex items-baseline gap-1 font-mono">
-            <span className="text-4xl sm:text-6xl font-bold font-display text-accent">
+          <div className="flex items-baseline gap-1 font-mono shrink-0">
+            <span className="text-3xl sm:text-5xl md:text-6xl font-bold font-display text-accent">
               {count < 10 ? `00${count}` : count < 100 ? `0${count}` : count}
             </span>
             <span className="text-xs text-accent/70">%</span>

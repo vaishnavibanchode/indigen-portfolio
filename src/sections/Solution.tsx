@@ -76,7 +76,7 @@ export const Solution: React.FC = () => {
             start: 'top 78%',
             once: true,
           },
-          y: 40,
+          y: 36,
           opacity: 0,
           stagger: 0.12,
           duration: 0.8,
@@ -106,11 +106,11 @@ export const Solution: React.FC = () => {
   return (
     <section
       ref={containerRef}
-      className="relative py-28 sm:py-36 bg-[#040404] overflow-hidden border-t border-white/[0.08]"
+      className="relative py-20 sm:py-28 lg:py-36 bg-[#040404] overflow-hidden border-t border-white/[0.08]"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Section Header */}
-        <div className="space-y-4 max-w-3xl mb-16 sm:mb-20">
+        <div className="space-y-4 max-w-3xl mb-12 sm:mb-16 lg:mb-20">
           <div className="flex items-center gap-2 font-mono text-xs tracking-widest text-accent uppercase">
             <span>[02 // THE FORMULA]</span>
             <span className="w-8 h-[1px] bg-accent/40" />
@@ -129,13 +129,13 @@ export const Solution: React.FC = () => {
 
           <p
             ref={bodyRef}
-            className="text-text-secondary text-base sm:text-lg leading-relaxed pt-2"
+            className="text-text-secondary text-sm sm:text-base lg:text-lg leading-relaxed pt-2"
           >
             A four-stage execution framework built to turn digital touchpoints into dependable systems.
           </p>
         </div>
 
-        {/* 4 Numbered Columns separated by thin vertical lines */}
+        {/* 4 Numbered Columns (1-col mobile, 2x2 tablet, 4-col desktop) */}
         <div
           ref={columnsRef}
           className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 border-y border-white/[0.12]"
@@ -145,9 +145,9 @@ export const Solution: React.FC = () => {
               key={step.number}
               onMouseEnter={() => setCursor('link')}
               onMouseLeave={() => setCursor('default')}
-              className={`p-8 sm:p-10 flex flex-col justify-between group hover:bg-white/[0.015] transition-colors duration-300 relative ${
-                idx > 1 ? 'border-t md:border-t-0 border-white/[0.12]' : ''
-              }`}
+              className={`p-6 sm:p-8 lg:p-10 flex flex-col justify-between group hover:bg-white/[0.015] transition-colors duration-300 relative ${
+                idx !== 0 ? 'border-t border-white/[0.12]' : ''
+              } ${idx < 2 ? 'md:border-t-0' : 'md:border-t md:border-white/[0.12]'} lg:border-t-0`}
             >
               {/* Thin animated vertical divider */}
               {idx !== 0 && (
@@ -163,18 +163,18 @@ export const Solution: React.FC = () => {
                 />
               )}
 
-              <div className="w-8 h-[2px] bg-white/20 group-hover:bg-accent group-hover:w-16 transition-all duration-300 mb-8" />
+              <div className="w-8 h-[2px] bg-white/20 group-hover:bg-accent group-hover:w-16 transition-all duration-300 mb-6 sm:mb-8" />
 
               <div>
                 <div className="font-mono text-3xl sm:text-4xl font-bold text-accent/85 group-hover:text-accent group-hover:translate-x-1 transition-all duration-300">
                   {step.number}
                 </div>
 
-                <h3 className="font-display font-bold text-2xl text-white mt-4 mb-1">
+                <h3 className="font-display font-bold text-xl sm:text-2xl text-white mt-3 sm:mt-4 mb-1">
                   {step.title}
                 </h3>
 
-                <div className="font-mono text-xs text-text-secondary uppercase tracking-wider mb-4">
+                <div className="font-mono text-xs text-text-secondary uppercase tracking-wider mb-3 sm:mb-4">
                   {step.action}
                 </div>
 
@@ -183,7 +183,7 @@ export const Solution: React.FC = () => {
                 </p>
               </div>
 
-              <div className="pt-6 border-t border-white/[0.05] flex items-center gap-2 text-xs font-mono text-white/60 group-hover:text-white transition-colors">
+              <div className="pt-5 sm:pt-6 border-t border-white/[0.05] flex items-center gap-2 text-xs font-mono text-white/60 group-hover:text-white transition-colors">
                 <CheckCircle2 className="w-3.5 h-3.5 text-accent shrink-0" />
                 <span>{step.outcome}</span>
               </div>

@@ -58,11 +58,11 @@ export const SelectedWork: React.FC = () => {
     <section
       id="work"
       ref={containerRef}
-      className="relative py-28 sm:py-36 bg-bg-primary border-t border-white/[0.08]"
+      className="relative py-20 sm:py-28 lg:py-36 bg-bg-primary border-t border-white/[0.08]"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Section Header & Filter Pills */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-16 pb-8 border-b border-white/[0.08]">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 sm:gap-8 mb-12 sm:mb-16 pb-6 sm:pb-8 border-b border-white/[0.08]">
           <div className="space-y-3">
             <div className="flex items-center gap-2 font-mono text-xs tracking-widest text-accent uppercase">
               <span>[04 // SELECTED WORK]</span>
@@ -77,8 +77,11 @@ export const SelectedWork: React.FC = () => {
             </SplitHeading>
           </div>
 
-          {/* Filter Pills */}
-          <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label="Filter projects by category">
+          <div
+            className="flex flex-wrap items-center gap-2"
+            role="tablist"
+            aria-label="Filter projects by category"
+          >
             {CATEGORIES.map((cat) => (
               <PillTag
                 key={cat}
@@ -91,8 +94,8 @@ export const SelectedWork: React.FC = () => {
           </div>
         </div>
 
-        {/* Projects Grid */}
-        <div ref={gridRef} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        {/* Projects Grid: 1-col mobile, 2-col tablet, 3-col desktop */}
+        <div ref={gridRef} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
           {filteredProjects.map((project: Project) => {
             const isHovered = hoveredProject === project.slug
             return (
@@ -108,15 +111,15 @@ export const SelectedWork: React.FC = () => {
                   setHoveredProject(null)
                   setCursor('default')
                 }}
-                className="group relative flex flex-col justify-between glass-card rounded-2xl overflow-hidden p-6 transition-all duration-500 hover:border-accent/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+                className="group relative flex flex-col justify-between glass-card rounded-2xl overflow-hidden p-5 sm:p-6 transition-all duration-500 hover:border-accent/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
               >
-                {/* Top Media Container with Clip-Path Reveal & Flip Target */}
+                {/* Top Media Container */}
                 <div
                   ref={(el) => {
                     coverRefs.current[project.slug] = el
                   }}
                   data-flip-id={`project-cover-${project.slug}`}
-                  className="relative w-full aspect-[4/3] rounded-xl overflow-hidden mb-6 bg-black/60 border border-white/[0.08]"
+                  className="relative w-full aspect-[4/3] rounded-xl overflow-hidden mb-5 sm:mb-6 bg-black/60 border border-white/[0.08]"
                 >
                   <div
                     className="w-full h-full transition-transform duration-700 ease-out group-hover:scale-105"
@@ -149,7 +152,7 @@ export const SelectedWork: React.FC = () => {
                       <span>{project.year}</span>
                     </div>
 
-                    <h3 className="font-display font-bold text-xl text-white group-hover:text-accent transition-colors">
+                    <h3 className="font-display font-bold text-lg sm:text-xl text-white group-hover:text-accent transition-colors">
                       {project.title}
                     </h3>
 
@@ -158,7 +161,6 @@ export const SelectedWork: React.FC = () => {
                     </p>
                   </div>
 
-                  {/* Stack Badges */}
                   <div className="pt-4 border-t border-white/[0.06] flex flex-wrap gap-1.5">
                     {project.stack.slice(0, 3).map((stk, sIdx) => (
                       <span

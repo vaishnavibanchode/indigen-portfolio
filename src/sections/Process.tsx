@@ -91,6 +91,7 @@ export const Process: React.FC = () => {
             start: 'top 65%',
             end: 'bottom 80%',
             scrub: 0.4,
+            invalidateOnRefresh: true,
           },
         })
       }
@@ -100,12 +101,12 @@ export const Process: React.FC = () => {
         gsap.from(step, {
           scrollTrigger: {
             trigger: step,
-            start: 'top 82%',
+            start: 'top 84%',
             once: true,
           },
-          x: 36,
+          y: 24,
           opacity: 0,
-          duration: 0.75,
+          duration: 0.7,
           ease: 'power3.out',
         })
       })
@@ -117,11 +118,11 @@ export const Process: React.FC = () => {
     <section
       id="process"
       ref={containerRef}
-      className="relative py-28 sm:py-36 bg-[#030303] overflow-hidden border-t border-white/[0.08]"
+      className="relative py-20 sm:py-28 lg:py-36 bg-[#030303] overflow-hidden border-t border-white/[0.08]"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Header */}
-        <div className="space-y-4 max-w-3xl mb-20">
+        <div className="space-y-4 max-w-3xl mb-14 sm:mb-20">
           <div className="flex items-center gap-2 font-mono text-xs tracking-widest text-accent uppercase">
             <span>[05 // EXECUTION PROTOCOL]</span>
             <span className="w-8 h-[1px] bg-accent/40" />
@@ -138,15 +139,15 @@ export const Process: React.FC = () => {
             </span>
           </SplitHeading>
 
-          <p className="text-text-secondary text-base sm:text-lg leading-relaxed pt-2">
+          <p className="text-text-secondary text-sm sm:text-base lg:text-lg leading-relaxed pt-2">
             Our structured five-stage engineering pipeline from initial discovery to ongoing production support.
           </p>
         </div>
 
         {/* Process Timeline */}
-        <div ref={timelineRef} className="relative pl-6 sm:pl-16">
+        <div ref={timelineRef} className="relative pl-4 sm:pl-12 md:pl-16">
           {/* Vertical SVG drawing line */}
-          <div className="absolute left-6 sm:left-12 top-0 bottom-0 w-[2px]" aria-hidden="true">
+          <div className="absolute left-3 sm:left-8 md:left-12 top-0 bottom-0 w-[2px]" aria-hidden="true">
             <svg className="w-full h-full overflow-visible">
               <line
                 x1="1"
@@ -169,29 +170,29 @@ export const Process: React.FC = () => {
           </div>
 
           {/* Timeline Nodes */}
-          <div className="space-y-16 sm:space-y-24">
+          <div className="space-y-8 sm:space-y-14 lg:space-y-20">
             {STEPS.map((step) => {
               const Icon = step.icon
               return (
                 <div
                   key={step.number}
-                  className="process-node relative flex flex-col md:flex-row md:items-start gap-6 sm:gap-12 pl-8 sm:pl-12 will-change-transform"
+                  className="process-node relative flex flex-col md:flex-row md:items-start gap-4 sm:gap-8 pl-6 sm:pl-10 md:pl-12 will-change-transform"
                   onMouseEnter={() => setCursor('link')}
                   onMouseLeave={() => setCursor('default')}
                 >
                   {/* Pin Node on the line */}
-                  <div className="absolute -left-6 sm:-left-12 top-1.5 -translate-x-1/2 w-6 h-6 rounded-full bg-bg-primary border-2 border-accent flex items-center justify-center">
-                    <div className="w-2 h-2 rounded-full bg-accent animate-ping" />
+                  <div className="absolute -left-[3px] sm:-left-[15px] md:-left-[15px] top-5 -translate-x-1/2 w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-bg-primary border-2 border-accent flex items-center justify-center">
+                    <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-accent animate-ping" />
                   </div>
 
                   {/* Node Content Card */}
-                  <div className="glass-card flex-1 p-6 sm:p-10 rounded-2xl relative overflow-hidden group">
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-white/[0.08]">
+                  <div className="glass-card flex-1 p-5 sm:p-8 lg:p-10 rounded-2xl relative overflow-hidden group">
+                    <div className="flex flex-wrap items-center justify-between gap-3 pb-4 sm:pb-6 border-b border-white/[0.08]">
                       <div className="flex items-center gap-3">
                         <span className="font-mono text-2xl sm:text-3xl font-bold text-accent">
                           {step.number}
                         </span>
-                        <span className="font-mono text-xs px-2.5 py-1 rounded-full bg-white/[0.05] border border-white/10 text-text-secondary tracking-widest uppercase">
+                        <span className="font-mono text-[11px] sm:text-xs px-2.5 py-1 rounded-full bg-white/[0.05] border border-white/10 text-text-secondary tracking-widest uppercase">
                           {step.phase}
                         </span>
                       </div>
@@ -202,8 +203,8 @@ export const Process: React.FC = () => {
                       </div>
                     </div>
 
-                    <div className="pt-6 space-y-3">
-                      <h3 className="font-display font-bold text-xl sm:text-2xl text-white group-hover:text-accent transition-colors">
+                    <div className="pt-4 sm:pt-6 space-y-2.5 sm:space-y-3">
+                      <h3 className="font-display font-bold text-lg sm:text-xl lg:text-2xl text-white group-hover:text-accent transition-colors">
                         {step.title}
                       </h3>
                       <p className="text-text-secondary text-sm sm:text-base leading-relaxed">
@@ -211,7 +212,7 @@ export const Process: React.FC = () => {
                       </p>
                     </div>
 
-                    <div className="mt-6 pt-4 border-t border-white/[0.05] flex items-center gap-2 text-xs font-mono text-white/70">
+                    <div className="mt-5 sm:mt-6 pt-4 border-t border-white/[0.05] flex flex-wrap items-center gap-2 text-xs font-mono text-white/70">
                       <span className="text-accent">DELIVERABLE:</span>
                       <span>{step.deliverable}</span>
                     </div>

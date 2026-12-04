@@ -74,39 +74,42 @@ export const Problem: React.FC = () => {
         gsap.fromTo(
           cards,
           {
-            scale: 0.92,
+            scale: 0.94,
             opacity: 0,
-            y: 36,
+            y: 32,
           },
           {
             scrollTrigger: {
               trigger: cardsRef.current,
-              start: 'top 78%',
+              start: 'top 80%',
               once: true,
             },
             scale: 1,
             opacity: 1,
             y: 0,
-            duration: 0.85,
+            duration: 0.8,
             stagger: 0.12,
             ease: 'power3.out',
           }
         )
 
-        // Subtle transform-only parallax drift on alternating columns
-        Array.from(cards).forEach((card, index) => {
-          if (index % 2 === 1) {
-            gsap.to(card, {
-              y: -18,
-              ease: 'none',
-              scrollTrigger: {
-                trigger: cardsRef.current,
-                start: 'top bottom',
-                end: 'bottom top',
-                scrub: true,
-              },
-            })
-          }
+        // Apply subtle parallax only on md+ 2-column layout
+        const mm = gsap.matchMedia()
+        mm.add('(min-width: 768px)', () => {
+          Array.from(cards).forEach((card, index) => {
+            if (index % 2 === 1) {
+              gsap.to(card, {
+                y: -16,
+                ease: 'none',
+                scrollTrigger: {
+                  trigger: cardsRef.current,
+                  start: 'top bottom',
+                  end: 'bottom top',
+                  scrub: true,
+                },
+              })
+            }
+          })
         })
       }
     },
@@ -117,13 +120,12 @@ export const Problem: React.FC = () => {
     <section
       id="problem"
       ref={containerRef}
-      className="relative py-28 sm:py-36 bg-bg-primary overflow-hidden border-t border-white/[0.08]"
+      className="relative py-20 sm:py-28 lg:py-36 bg-bg-primary overflow-hidden border-t border-white/[0.08]"
     >
       <GridOverlay columns={4} showLabels={false} />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        {/* Section Header */}
-        <div className="space-y-4 max-w-3xl mb-16 sm:mb-20">
+        <div className="space-y-4 max-w-3xl mb-12 sm:mb-16 lg:mb-20">
           <div className="flex items-center gap-2 font-mono text-xs tracking-widest text-accent uppercase">
             <span>[01 // THE CHALLENGE]</span>
             <span className="w-8 h-[1px] bg-accent/40" />
@@ -142,16 +144,15 @@ export const Problem: React.FC = () => {
 
           <p
             ref={bodyRef}
-            className="text-text-secondary text-base sm:text-lg leading-relaxed pt-2"
+            className="text-text-secondary text-sm sm:text-base lg:text-lg leading-relaxed pt-2"
           >
             Most digital presences act like static brochures instead of growth systems. Here are the four breakdowns we solve.
           </p>
         </div>
 
-        {/* 2x2 Frosted Glass Cards */}
         <div
           ref={cardsRef}
-          className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8"
+          className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6 lg:gap-8"
         >
           {PROBLEMS.map((item) => {
             const Icon = item.icon
@@ -160,12 +161,12 @@ export const Problem: React.FC = () => {
                 key={item.number}
                 onMouseEnter={() => setCursor('link')}
                 onMouseLeave={() => setCursor('default')}
-                className="glass-card group p-8 sm:p-10 rounded-2xl relative overflow-hidden flex flex-col justify-between will-change-transform"
+                className="glass-card group p-6 sm:p-8 lg:p-10 rounded-2xl relative overflow-hidden flex flex-col justify-between will-change-transform"
               >
                 <div className="absolute top-0 right-0 w-48 h-48 bg-accent/5 rounded-full blur-3xl group-hover:bg-accent/15 transition-all duration-500 pointer-events-none" />
 
                 <div>
-                  <div className="flex items-center justify-between pb-6 border-b border-white/[0.08]">
+                  <div className="flex items-center justify-between pb-5 sm:pb-6 border-b border-white/[0.08]">
                     <span className="font-mono text-xs text-accent font-semibold tracking-widest">
                       [{item.number} // FRICTION]
                     </span>
@@ -174,8 +175,8 @@ export const Problem: React.FC = () => {
                     </div>
                   </div>
 
-                  <div className="pt-6 space-y-3">
-                    <h3 className="font-display font-bold text-xl sm:text-2xl text-white group-hover:text-accent transition-colors">
+                  <div className="pt-5 sm:pt-6 space-y-3">
+                    <h3 className="font-display font-bold text-lg sm:text-xl lg:text-2xl text-white group-hover:text-accent transition-colors">
                       {item.title}
                     </h3>
                     <p className="text-text-secondary text-sm sm:text-base leading-relaxed">
@@ -184,7 +185,7 @@ export const Problem: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="mt-8 pt-4 border-t border-white/[0.05] flex items-start gap-2.5 text-xs font-mono text-white/50">
+                <div className="mt-6 sm:mt-8 pt-4 border-t border-white/[0.05] flex items-start gap-2.5 text-xs font-mono text-white/50">
                   <AlertCircle className="w-4 h-4 text-accent/80 shrink-0 mt-0.5" />
                   <span className="leading-snug">{item.impact}</span>
                 </div>

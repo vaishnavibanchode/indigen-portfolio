@@ -19,32 +19,38 @@ export const Services: React.FC = () => {
       const cards = gsap.utils.toArray<HTMLElement>('.service-card')
       if (cards.length === 0) return
 
-      // Track active index across all 7 cards (01..07)
+      // Track active index on all screen sizes
       cards.forEach((card, index) => {
         ScrollTrigger.create({
           trigger: card,
-          start: 'top 35%',
-          end: 'bottom 35%',
+          start: 'top 45%',
+          end: 'bottom 45%',
           onEnter: () => setActiveIndex(index),
           onEnterBack: () => setActiveIndex(index),
         })
-
-        if (!prefersReduced && index < cards.length - 1) {
-          gsap.to(card, {
-            scrollTrigger: {
-              trigger: card,
-              start: 'top 15%',
-              end: 'bottom 15%',
-              scrub: true,
-            },
-            scale: 0.94 - (cards.length - 1 - index) * 0.01,
-            opacity: 0.45,
-            transformOrigin: 'top center',
-          })
-        }
       })
 
-      // Overall section progress bar (scaleX transform only)
+      // Apply sticky stacking scale-down scrub ONLY on desktop (lg+) where cards are sticky
+      const mm = gsap.matchMedia()
+      mm.add('(min-width: 1024px)', () => {
+        if (prefersReduced) return
+        cards.forEach((card, index) => {
+          if (index < cards.length - 1) {
+            gsap.to(card, {
+              scrollTrigger: {
+                trigger: card,
+                start: 'top 15%',
+                end: 'bottom 15%',
+                scrub: true,
+              },
+              scale: 0.94 - (cards.length - 1 - index) * 0.01,
+              opacity: 0.45,
+              transformOrigin: 'top center',
+            })
+          }
+        })
+      })
+
       if (!prefersReduced && progressBarRef.current) {
         gsap.fromTo(
           progressBarRef.current,
@@ -54,7 +60,7 @@ export const Services: React.FC = () => {
             ease: 'none',
             scrollTrigger: {
               trigger: containerRef.current,
-              start: 'top 20%',
+              start: 'top 25%',
               end: 'bottom 80%',
               scrub: true,
             },
@@ -69,11 +75,11 @@ export const Services: React.FC = () => {
     <section
       id="services"
       ref={containerRef}
-      className="relative py-28 sm:py-36 bg-bg-primary border-t border-white/[0.08]"
+      className="relative py-20 sm:py-28 lg:py-36 bg-bg-primary border-t border-white/[0.08]"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        {/* Sticky Header with Live Counter & Progress Bar */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-16 sm:mb-20 pb-8 border-b border-white/[0.08] sticky top-20 bg-bg-primary/90 backdrop-blur-xl z-30 pt-4">
+        {/* Header with Live Counter & Progress Bar (sticky on desktop lg+) */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 sm:mb-14 lg:mb-20 pb-6 sm:pb-8 border-b border-white/[0.08] lg:sticky lg:top-20 bg-bg-primary/90 backdrop-blur-xl z-30 pt-2 sm:pt-4">
           <div className="space-y-3">
             <div className="flex items-center gap-2 font-mono text-xs tracking-widest text-accent uppercase">
               <span>[03 // CAPABILITIES & SERVICES]</span>
@@ -88,11 +94,10 @@ export const Services: React.FC = () => {
             </SplitHeading>
           </div>
 
-          {/* Active Service Counter + Progress Bar */}
-          <div className="flex flex-col items-start md:items-end gap-2 min-w-[180px]">
+          <div className="flex flex-col items-start md:items-end gap-2 min-w-[160px] sm:min-w-[180px]">
             <div className="flex items-center gap-4">
               <span className="font-mono text-xs text-text-secondary">SERVICE</span>
-              <div className="flex items-baseline gap-1 font-display font-bold text-2xl text-accent">
+              <div className="flex items-baseline gap-1 font-display font-bold text-xl sm:text-2xl text-accent">
                 <span>0{activeIndex + 1}</span>
                 <span className="text-white/30 text-sm font-normal">/ 0{SERVICES.length}</span>
               </div>
@@ -107,28 +112,28 @@ export const Services: React.FC = () => {
           </div>
         </div>
 
-        {/* Stacked Sticky Service Cards */}
-        <div className="space-y-12 sm:space-y-20 relative">
+        {/* Service Cards: flowing stack on mobile/tablet, sticky stack on desktop lg+ */}
+        <div className="space-y-6 sm:space-y-8 lg:space-y-20 relative">
           {SERVICES.map((service: ServiceItem, index: number) => (
             <div
               key={service.id}
-              className="service-card sticky top-36 glass-panel p-8 sm:p-12 md:p-16 rounded-3xl border border-white/[0.12] bg-[#0A0A0A]/95 backdrop-blur-2xl shadow-2xl will-change-transform"
+              className="service-card lg:sticky lg:top-40 glass-panel p-6 sm:p-8 lg:p-14 rounded-2xl sm:rounded-3xl border border-white/[0.12] bg-[#0A0A0A]/95 backdrop-blur-2xl shadow-2xl will-change-transform"
               style={{
                 zIndex: index + 10,
               }}
               onMouseEnter={() => setCursor('link')}
               onMouseLeave={() => setCursor('default')}
             >
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-                <div className="lg:col-span-5 space-y-6">
-                  <div className="flex items-center gap-4">
-                    <span className="font-mono text-4xl sm:text-5xl font-black text-accent">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-12 items-start">
+                <div className="lg:col-span-5 space-y-4 sm:space-y-5">
+                  <div className="flex items-center flex-wrap gap-3 sm:gap-4">
+                    <span className="font-mono text-3xl sm:text-4xl lg:text-5xl font-black text-accent">
                       {service.number}
                     </span>
                     <PillTag active={true}>{service.badge}</PillTag>
                   </div>
 
-                  <h3 className="font-display font-black text-2xl sm:text-4xl text-white leading-tight">
+                  <h3 className="font-display font-black text-xl sm:text-3xl lg:text-4xl text-white leading-tight">
                     {service.title}
                   </h3>
 
@@ -140,7 +145,7 @@ export const Services: React.FC = () => {
                     {service.description}
                   </p>
 
-                  <div className="pt-2">
+                  <div className="pt-1 sm:pt-2">
                     <a href="#contact">
                       <MagneticButton variant="outline" size="sm" className="gap-2">
                         <span>Inquire About {service.title}</span>
@@ -150,12 +155,12 @@ export const Services: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="lg:col-span-7 space-y-8 bg-white/[0.02] border border-white/[0.06] p-6 sm:p-8 rounded-2xl">
+                <div className="lg:col-span-7 space-y-6 sm:space-y-8 bg-white/[0.02] border border-white/[0.06] p-5 sm:p-7 lg:p-8 rounded-2xl">
                   <div>
-                    <div className="text-[11px] font-mono tracking-widest text-white/40 uppercase mb-4">
+                    <div className="text-[11px] font-mono tracking-widest text-white/40 uppercase mb-3 sm:mb-4">
                       [CORE ARCHITECTURE & CAPABILITIES]
                     </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                       {service.features.map((feat, fIdx) => (
                         <div
                           key={fIdx}
@@ -170,7 +175,7 @@ export const Services: React.FC = () => {
                     </div>
                   </div>
 
-                  <div className="pt-6 border-t border-white/[0.08]">
+                  <div className="pt-5 sm:pt-6 border-t border-white/[0.08]">
                     <div className="text-[11px] font-mono tracking-widest text-white/40 uppercase mb-3">
                       [CLIENT DELIVERABLES]
                     </div>

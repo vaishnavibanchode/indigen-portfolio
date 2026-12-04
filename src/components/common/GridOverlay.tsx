@@ -47,22 +47,24 @@ export const GridOverlay: React.FC<GridOverlayProps> = ({
       )}
       aria-hidden="true"
     >
-      {/* Vertical 1px grid lines */}
+      {/* 2 columns on mobile, 4 columns on tablet & desktop */}
       <div
         ref={labelsRef}
-        className="w-full h-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-4 relative border-x border-white/[0.12]"
+        className="w-full h-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-2 md:grid-cols-4 relative border-x border-white/[0.12]"
       >
         {Array.from({ length: columns - 1 }).map((_, i) => (
           <div
             key={`col-${i}`}
-            className="h-full border-r border-white/[0.12] relative"
+            className={`h-full border-r border-white/[0.12] relative ${
+              i === 1 ? '' : 'hidden md:block'
+            }`}
           >
             {showLabels && (
               <>
-                <span className="absolute top-8 -right-3 text-[9px] font-mono tracking-widest text-white/30 hidden sm:inline-block">
+                <span className="absolute top-8 -right-3 text-[9px] font-mono tracking-widest text-white/30 hidden lg:inline-block">
                   [0{i + 1}.00]
                 </span>
-                <span className="absolute bottom-8 -right-3 text-[9px] font-mono tracking-widest text-white/30 hidden sm:inline-block">
+                <span className="absolute bottom-8 -right-3 text-[9px] font-mono tracking-widest text-white/30 hidden lg:inline-block">
                   [0{i + 1}.99]
                 </span>
               </>
@@ -75,7 +77,7 @@ export const GridOverlay: React.FC<GridOverlayProps> = ({
 
         {/* Nashik HQ coordinate watermark in the grid */}
         {showLabels && (
-          <div className="absolute bottom-4 left-6 text-[10px] font-mono tracking-widest text-white/25 uppercase hidden md:block">
+          <div className="absolute bottom-4 left-6 text-[10px] font-mono tracking-widest text-white/25 uppercase hidden lg:block">
             INDIGEN // 20.0059° N, 73.7898° E // NSK_IN
           </div>
         )}

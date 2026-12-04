@@ -16,6 +16,7 @@ interface FloatingBadge {
   top: string
   left: string
   gridCellIndex: number
+  tooltipAlign?: 'center' | 'left' | 'right'
 }
 
 const BADGES: FloatingBadge[] = [
@@ -23,57 +24,64 @@ const BADGES: FloatingBadge[] = [
     id: 'shopify',
     label: '[shopify]',
     desc: 'High-conversion D2C stores & custom Shopify architecture',
-    top: '20%',
-    left: '12%',
+    top: '22%',
+    left: '14%',
     gridCellIndex: 0,
+    tooltipAlign: 'left',
   },
   {
     id: 'websites',
     label: '[websites]',
     desc: 'Bespoke React & Next.js platforms engineered for speed',
-    top: '26%',
-    left: '78%',
+    top: '24%',
+    left: '82%',
     gridCellIndex: 3,
+    tooltipAlign: 'right',
   },
   {
     id: 'crm',
     label: '[crm]',
     desc: 'Tailored ERP & internal operations tooling for teams',
-    top: '46%',
-    left: '6%',
+    top: '48%',
+    left: '9%',
     gridCellIndex: 0,
+    tooltipAlign: 'left',
   },
   {
     id: 'mobile apps',
     label: '[mobile apps]',
     desc: 'Cross-platform iOS & Android mobile applications',
-    top: '52%',
-    left: '84%',
+    top: '50%',
+    left: '87%',
     gridCellIndex: 3,
+    tooltipAlign: 'right',
   },
   {
     id: 'saas',
     label: '[saas]',
     desc: 'Scalable cloud architectures with multi-tenant databases',
-    top: '72%',
-    left: '16%',
+    top: '74%',
+    left: '18%',
     gridCellIndex: 1,
+    tooltipAlign: 'center',
   },
   {
     id: 'ai',
     label: '[ai]',
     desc: 'Practical agentic workflows & LLM product integrations',
-    top: '70%',
-    left: '76%',
+    top: '72%',
+    left: '78%',
     gridCellIndex: 2,
+    tooltipAlign: 'center',
   },
   {
     id: 'branding',
     label: '[branding]',
     desc: 'Visual identity systems, typography & UI design kits',
-    top: '36%',
+    top: '30%',
     left: '48%',
     gridCellIndex: 1,
+    tooltipAlign: 'center',
   },
 ]
 
@@ -175,13 +183,13 @@ export const Hero: React.FC = () => {
   return (
     <section
       ref={containerRef}
-      className="relative min-h-screen w-full flex flex-col justify-between pt-28 pb-12 sm:pb-16 overflow-hidden bg-bg-primary"
+      className="relative min-h-[100dvh] w-full flex flex-col justify-between pt-24 sm:pt-28 pb-8 sm:pb-14 overflow-hidden bg-bg-primary"
     >
       {/* 1px Grid Layer */}
       <GridOverlay columns={4} showLabels={true} />
 
-      {/* Grid Box Highlight Layer when badge hovered */}
-      <div className="absolute inset-0 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-4 pointer-events-none z-0">
+      {/* Grid Box Highlight Layer when badge hovered (desktop) */}
+      <div className="hidden lg:grid absolute inset-0 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid-cols-4 pointer-events-none z-0">
         {[0, 1, 2, 3].map((cellIdx) => (
           <div
             key={cellIdx}
@@ -194,9 +202,9 @@ export const Hero: React.FC = () => {
         ))}
       </div>
 
-      {/* 3D Glass Centerpiece Layer (Lazy-loaded on capable desktop devices) */}
+      {/* 3D Glass Centerpiece Layer */}
       <div className="absolute inset-0 z-10 pointer-events-none flex items-center justify-center">
-        <div className="w-[320px] h-[320px] sm:w-[500px] sm:h-[500px] md:w-[620px] md:h-[620px]">
+        <div className="w-[240px] h-[240px] sm:w-[380px] sm:h-[380px] md:w-[480px] md:h-[480px] lg:w-[600px] lg:h-[600px]">
           {isLowPower ? (
             <CanvasFallback />
           ) : (
@@ -207,15 +215,22 @@ export const Hero: React.FC = () => {
         </div>
       </div>
 
-      {/* Floating Interactive [bracketed] Labels */}
-      <div ref={badgesRef} className="absolute inset-0 z-20 pointer-events-none">
+      {/* Floating Interactive [bracketed] Labels on Desktop (lg+) */}
+      <div ref={badgesRef} className="hidden lg:block absolute inset-0 z-20 pointer-events-none">
         {BADGES.map((badge) => {
           const isActive = activeBadge?.id === badge.id
+          const tooltipPosition =
+            badge.tooltipAlign === 'left'
+              ? 'left-0'
+              : badge.tooltipAlign === 'right'
+              ? 'right-0'
+              : 'left-1/2 -translate-x-1/2'
+
           return (
             <div
               key={badge.id}
               style={{ top: badge.top, left: badge.left }}
-              className="absolute -translate-x-1/2 -translate-y-1/2 pointer-events-auto group hidden sm:block"
+              className="absolute -translate-x-1/2 -translate-y-1/2 pointer-events-auto group"
             >
               <button
                 type="button"
@@ -241,7 +256,9 @@ export const Hero: React.FC = () => {
               </button>
 
               {isActive && (
-                <div className="absolute left-1/2 -translate-x-1/2 top-full mt-2.5 w-60 p-2.5 rounded-xl bg-black/90 border border-accent/40 backdrop-blur-xl shadow-2xl text-[11px] font-mono text-white/90 z-30">
+                <div
+                  className={`absolute ${tooltipPosition} top-full mt-2.5 w-60 p-2.5 rounded-xl bg-black/90 border border-accent/40 backdrop-blur-xl shadow-2xl text-[11px] font-mono text-white/90 z-30`}
+                >
                   <div className="flex items-center gap-1.5 text-accent text-[9px] uppercase tracking-widest pb-1 border-b border-white/10">
                     <Sparkles className="w-2.5 h-2.5" />
                     <span>CAPABILITY</span>
@@ -256,8 +273,8 @@ export const Hero: React.FC = () => {
 
       {/* Top micro coordinates for Hero */}
       <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 relative z-20">
-        <div className="flex items-center justify-between text-[11px] font-mono tracking-widest text-white/40 uppercase">
-          <div className="flex items-center gap-2">
+        <div className="flex items-center justify-between text-[10px] sm:text-[11px] font-mono tracking-widest text-white/40 uppercase">
+          <div className="flex items-center gap-1.5 sm:gap-2">
             <span className="text-accent font-bold">[</span>
             <span>DIGITAL AGENCY // NASHIK</span>
             <span className="text-accent font-bold">]</span>
@@ -268,18 +285,18 @@ export const Hero: React.FC = () => {
         </div>
       </div>
 
-      {/* Center Hero Content (Wordmark + Tagline) */}
-      <div className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center my-auto py-8 sm:py-16">
+      {/* Center Hero Content (Wordmark + Tagline + Mobile/Tablet Interactive Capability Chips) */}
+      <div className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center my-auto py-6 sm:py-12">
         <h1
           ref={wordmarkRef}
-          className="font-display font-black text-[14vw] sm:text-[13vw] lg:text-[140px] leading-none tracking-[-0.04em] text-white uppercase select-none"
+          className="font-display font-black text-[clamp(2.5rem,13.5vw,8.75rem)] leading-none tracking-[-0.04em] text-white uppercase select-none"
         >
           INDIGEN
         </h1>
 
         <p
           ref={taglineRef}
-          className="mt-6 sm:mt-8 text-base sm:text-xl md:text-2xl font-light text-text-secondary max-w-2xl sm:max-w-3xl mx-auto leading-relaxed px-4"
+          className="mt-5 sm:mt-8 text-sm sm:text-lg md:text-xl lg:text-2xl font-light text-text-secondary max-w-xl sm:max-w-2xl lg:max-w-3xl mx-auto leading-relaxed px-2 sm:px-4"
         >
           We design and engineer <span className="text-white font-medium">websites</span>,{' '}
           <span className="text-white font-medium">apps</span>,{' '}
@@ -287,26 +304,48 @@ export const Hero: React.FC = () => {
           <span className="text-white font-medium">SaaS products</span> that grow your business.
         </p>
 
-        {/* Mobile quick badges list */}
-        <div className="sm:hidden flex flex-wrap justify-center gap-2 mt-6">
-          {BADGES.map((b) => (
-            <span key={b.id} className="text-[10px] font-mono glass-pill px-2.5 py-1 text-white/70">
-              {b.label}
-            </span>
-          ))}
+        {/* Mobile & Tablet Interactive Capability Badges (< lg) */}
+        <div className="lg:hidden mt-6 sm:mt-8 space-y-3 max-w-xl mx-auto">
+          <div className="flex flex-wrap justify-center gap-2">
+            {BADGES.map((badge) => {
+              const isSelected = activeBadge?.id === badge.id
+              return (
+                <button
+                  key={badge.id}
+                  type="button"
+                  onClick={() => setActiveBadge(isSelected ? null : badge)}
+                  aria-pressed={isSelected}
+                  className={`text-[10px] sm:text-xs font-mono px-3 py-1.5 rounded-full transition-all duration-200 ${
+                    isSelected
+                      ? 'bg-accent text-black font-semibold border border-accent shadow-[0_0_15px_rgba(255,90,31,0.4)]'
+                      : 'glass-pill text-white/80 border-white/20'
+                  }`}
+                >
+                  {badge.label}
+                </button>
+              )
+            })}
+          </div>
+
+          {activeBadge && (
+            <div className="mx-auto max-w-md px-4 py-2.5 rounded-xl bg-black/85 border border-accent/40 backdrop-blur-xl text-xs font-mono text-text-secondary">
+              <span className="text-accent mr-1.5">{activeBadge.label}</span>
+              <span>{activeBadge.desc}</span>
+            </div>
+          )}
         </div>
       </div>
 
       {/* Bottom Section Controls: 3 Pill Tags (Design / Development / Marketing) */}
       <div className="relative z-20 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-6 pt-6 border-t border-white/[0.08]">
-          <div ref={pillsRef} className="flex flex-wrap items-center justify-center sm:justify-start gap-3">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 sm:gap-6 pt-5 sm:pt-6 border-t border-white/[0.08]">
+          <div ref={pillsRef} className="flex flex-wrap items-center justify-center sm:justify-start gap-2.5 sm:gap-3">
             <PillTag>Design</PillTag>
             <PillTag>Development</PillTag>
             <PillTag>Marketing</PillTag>
           </div>
 
-          <div className="flex items-center gap-3 text-xs font-mono text-white/50">
+          <div className="flex items-center gap-2.5 sm:gap-3 text-[11px] sm:text-xs font-mono text-white/50">
             <span className="w-2 h-2 rounded-full bg-accent animate-pulse" />
             <span>NASHIK, INDIA // STUDIO</span>
             <ArrowDownRight className="w-3.5 h-3.5 text-accent" />

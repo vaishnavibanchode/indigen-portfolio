@@ -17,7 +17,6 @@ export const ProjectPlaceholderImage: React.FC<ProjectPlaceholderImageProps> = (
   alt,
   className = '',
 }) => {
-  // Generate deterministic lightweight SVG data URI for genuine <img loading="lazy" alt="..." />
   const placeholderDataUri = useMemo(() => {
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" fill="none">
       <rect width="800" height="600" fill="#080808"/>
@@ -78,9 +77,8 @@ export const ProjectPlaceholderImage: React.FC<ProjectPlaceholderImageProps> = (
 
   return (
     <div
-      className={`relative w-full h-full min-h-[260px] sm:min-h-[340px] bg-[#0A0A0A] overflow-hidden flex flex-col justify-between p-6 select-none border border-white/[0.08] ${className}`}
+      className={`relative w-full h-full min-h-[220px] sm:min-h-[280px] bg-[#0A0A0A] overflow-hidden flex flex-col justify-between p-4 sm:p-6 select-none border border-white/[0.08] ${className}`}
     >
-      {/* Lazy-loaded accessible placeholder image surface */}
       <img
         src={placeholderDataUri}
         alt={alt || `${title} — ${category} project placeholder preview`}
@@ -89,43 +87,39 @@ export const ProjectPlaceholderImage: React.FC<ProjectPlaceholderImageProps> = (
         className="absolute inset-0 w-full h-full object-cover pointer-events-none"
       />
 
-      {/* Background radial gradient glow */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-48 h-48 bg-accent/10 rounded-full blur-2xl pointer-events-none" />
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-36 h-36 sm:w-48 sm:h-48 bg-accent/10 rounded-full blur-2xl pointer-events-none" />
 
-      {/* Top Meta Bar */}
-      <div className="relative z-10 flex items-center justify-between text-[10px] font-mono tracking-widest text-white/50 uppercase">
-        <div className="flex items-center gap-2">
-          <span className="w-1.5 h-1.5 rounded-full bg-accent" />
-          <span>[PLACEHOLDER // {year}]</span>
+      <div className="relative z-10 flex items-center justify-between gap-2 text-[9px] sm:text-[10px] font-mono tracking-widest text-white/50 uppercase">
+        <div className="flex items-center gap-1.5 sm:gap-2 truncate">
+          <span className="w-1.5 h-1.5 rounded-full bg-accent shrink-0" />
+          <span className="truncate">[PLACEHOLDER // {year}]</span>
         </div>
-        <span className="px-2 py-0.5 rounded border border-white/20 bg-white/[0.04] text-accent">
+        <span className="px-2 py-0.5 rounded border border-white/20 bg-white/[0.04] text-accent shrink-0">
           {category}
         </span>
       </div>
 
-      {/* Center Motif Artwork */}
-      <div className="relative z-10 flex items-center justify-center my-auto">
+      <div className="relative z-10 flex items-center justify-center my-auto py-2">
         <svg
           viewBox="0 0 400 300"
           aria-hidden="true"
-          className="w-full max-w-[280px] h-auto drop-shadow-[0_0_15px_rgba(255,90,31,0.2)]"
+          className="w-full max-w-[200px] sm:max-w-[260px] h-auto drop-shadow-[0_0_15px_rgba(255,90,31,0.2)]"
         >
           {renderMotif()}
         </svg>
       </div>
 
-      {/* Bottom Technical Spec */}
-      <div className="relative z-10 pt-4 border-t border-white/[0.08] flex items-end justify-between">
-        <div>
-          <div className="font-display font-bold text-lg text-white tracking-wide">
+      <div className="relative z-10 pt-3 sm:pt-4 border-t border-white/[0.08] flex items-end justify-between gap-2">
+        <div className="min-w-0">
+          <div className="font-display font-bold text-sm sm:text-lg text-white tracking-wide truncate">
             {title}
           </div>
-          <div className="font-mono text-[9px] text-white/40 tracking-widest uppercase mt-0.5">
+          <div className="font-mono text-[8px] sm:text-[9px] text-white/40 tracking-widest uppercase mt-0.5 truncate">
             TODO: REPLACE WITH CLIENT SCREENSHOT ({slug})
           </div>
         </div>
 
-        <div className="font-mono text-[10px] text-accent">[PREVIEW]</div>
+        <div className="font-mono text-[9px] sm:text-[10px] text-accent shrink-0">[PREVIEW]</div>
       </div>
     </div>
   )

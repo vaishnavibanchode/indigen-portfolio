@@ -66,11 +66,12 @@ export const Footer: React.FC = () => {
   ]
 
   return (
-    <footer className="relative bg-[#030303] border-t border-white/[0.08] overflow-hidden pt-16 pb-12">
+    <footer className="relative bg-[#030303] border-t border-white/[0.08] overflow-hidden pt-14 sm:pt-16 pb-10 sm:pb-12">
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-3/4 h-[1px] bg-gradient-to-r from-transparent via-accent/40 to-transparent" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8 pb-16 border-b border-white/[0.08]">
+        {/* Top Info Grid: 1-col mobile, 2x2 tablet, 4-col desktop */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 pb-12 sm:pb-16 border-b border-white/[0.08]">
           <div className="space-y-3">
             <div className="text-[11px] font-mono tracking-widest text-accent uppercase">
               [01 // STUDIO]
@@ -101,7 +102,7 @@ export const Footer: React.FC = () => {
             <div className="space-y-1.5 font-mono text-xs">
               <a
                 href="mailto:contact@indigenservices.com"
-                className="block text-text-secondary hover:text-accent transition-colors"
+                className="block text-text-secondary hover:text-accent transition-colors break-all"
               >
                 contact@indigenservices.com
               </a>
@@ -116,7 +117,7 @@ export const Footer: React.FC = () => {
             </div>
           </div>
 
-          <div className="flex md:justify-end items-start">
+          <div className="flex sm:justify-end items-start">
             <button
               type="button"
               onClick={scrollToTop}
@@ -130,18 +131,18 @@ export const Footer: React.FC = () => {
           </div>
         </div>
 
-        <div className="py-12 flex justify-center items-center overflow-hidden select-none">
-          <span className="font-display font-black text-[13vw] leading-none tracking-tight text-white/[0.05] hover:text-white/[0.08] transition-colors whitespace-nowrap">
+        <div className="py-8 sm:py-12 flex justify-center items-center overflow-hidden select-none">
+          <span className="font-display font-black text-[14vw] sm:text-[13vw] leading-none tracking-tight text-white/[0.05] hover:text-white/[0.08] transition-colors whitespace-nowrap">
             INDIGEN
           </span>
         </div>
 
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 border-t border-white/[0.05] text-xs font-mono text-white/40">
+        <div className="flex flex-col md:flex-row items-center justify-between gap-4 pt-4 border-t border-white/[0.05] text-[11px] sm:text-xs font-mono text-white/40 text-center md:text-left">
           <div className="flex items-center gap-2">
             <span>© {CURRENT_YEAR} INDIGEN SERVICES. ALL RIGHTS RESERVED.</span>
           </div>
 
-          <div className="flex items-center gap-6">
+          <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-6">
             {socials.map((s) => (
               <a
                 key={s.label}
