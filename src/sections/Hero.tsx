@@ -4,7 +4,7 @@ import { PillTag } from '@/components/common/PillTag'
 import { GridOverlay } from '@/components/common/GridOverlay'
 import { setCursor } from '@/lib/cursor'
 import { gsap, SplitText, useGSAP } from '@/lib/gsap'
-import { useIsLowPowerDevice, usePrefersReducedMotion } from '@/hooks/useMediaQuery'
+import { useIsMobile, usePrefersReducedMotion } from '@/hooks/useMediaQuery'
 import { ArrowDownRight, Sparkles } from 'lucide-react'
 
 const LazyHeroCanvas = lazy(() => import('@/components/canvas/HeroCanvas'))
@@ -92,7 +92,7 @@ export const Hero: React.FC = () => {
   const taglineRef = useRef<HTMLParagraphElement>(null)
   const badgesRef = useRef<HTMLDivElement>(null)
   const pillsRef = useRef<HTMLDivElement>(null)
-  const isLowPower = useIsLowPowerDevice()
+  const isMobile = useIsMobile()
   const prefersReduced = usePrefersReducedMotion()
 
   useGSAP(
@@ -164,7 +164,7 @@ export const Hero: React.FC = () => {
   )
 
   useEffect(() => {
-    if (prefersReduced || isLowPower) return
+    if (prefersReduced || isMobile) return
 
     const quickX = badgesRef.current
       ? gsap.quickTo(badgesRef.current, 'x', { duration: 0.8, ease: 'power2.out' })
@@ -182,7 +182,7 @@ export const Hero: React.FC = () => {
 
     window.addEventListener('mousemove', handleMouseMove, { passive: true })
     return () => window.removeEventListener('mousemove', handleMouseMove)
-  }, [prefersReduced, isLowPower])
+  }, [prefersReduced, isMobile])
 
   return (
     <section
@@ -206,10 +206,10 @@ export const Hero: React.FC = () => {
         ))}
       </div>
 
-      {/* 3D Glass Centerpiece Layer (shifted slightly higher on mobile so it frames INDIGEN cleanly) */}
-      <div className="absolute inset-0 z-10 pointer-events-none flex items-center justify-center -translate-y-10 sm:-translate-y-4 lg:translate-y-0">
-        <div className="w-[220px] h-[220px] sm:w-[360px] sm:h-[360px] md:w-[460px] md:h-[460px] lg:w-[600px] lg:h-[600px]">
-          {isLowPower ? (
+      {/* 3D Glass Centerpiece Layer (renders real WebGL 3D crystal on mobile, tablet & desktop) */}
+      <div className="absolute inset-0 z-10 pointer-events-none flex items-center justify-center -translate-y-6 sm:translate-y-0">
+        <div className="w-[290px] h-[290px] sm:w-[400px] sm:h-[400px] md:w-[500px] md:h-[500px] lg:w-[600px] lg:h-[600px]">
+          {prefersReduced ? (
             <CanvasFallback />
           ) : (
             <Suspense fallback={<CanvasFallback />}>
