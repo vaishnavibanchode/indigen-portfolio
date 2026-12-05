@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import { ArrowUp } from 'lucide-react'
+import { IndigenLogo } from '@/components/common/IndigenLogo'
 import { setCursor } from '@/lib/cursor'
 import { getLenis } from '@/lib/lenis'
 
@@ -132,9 +133,7 @@ export const Footer: React.FC = () => {
         </div>
 
         <div className="py-8 sm:py-12 flex justify-center items-center overflow-hidden select-none">
-          <span className="font-display font-black text-[14vw] sm:text-[13vw] leading-none tracking-tight text-white/[0.05] hover:text-white/[0.08] transition-colors whitespace-nowrap">
-            INDIGEN
-          </span>
+          <IndigenLogo className="w-[84vw] max-w-[1080px] h-auto text-white/[0.06] hover:text-white/[0.1] transition-colors" />
         </div>
 
         <div className="flex flex-col md:flex-row items-center justify-between gap-4 pt-4 border-t border-white/[0.05] text-[11px] sm:text-xs font-mono text-white/40 text-center md:text-left">

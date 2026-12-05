@@ -1,7 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
-  <rect width="32" height="32" rx="6" fill="#050505" />
-  <rect x="1" y="1" width="30" height="30" rx="5" stroke="rgba(255,255,255,0.15)" stroke-width="1" />
-  <text x="7" y="21" font-family="monospace" font-size="14" font-weight="bold" fill="#FF5A1F">[</text>
-  <text x="13" y="21" font-family="'Unbounded', sans-serif" font-size="12" font-weight="900" fill="#FFFFFF">I</text>
-  <text x="21" y="21" font-family="monospace" font-size="14" font-weight="bold" fill="#FF5A1F">]</text>
+  <rect width="32" height="32" rx="7" fill="#050505" />
+  <rect x="0.75" y="0.75" width="30.5" height="30.5" rx="6.25" stroke="rgba(255,255,255,0.16)" stroke-width="1" />
+  <g transform="translate(8.5, 5.5) scale(0.42)">
+    <path d="M7.00,40.87L2.00,40.90L1.50,40.71L1.28,40.50L0.99,39.67L1.00,3.50L0.92,2.33L1.17,1.79L2.00,1.48L7.00,1.47L7.61,1.83L7.81,2.33L7.72,3.83L7.78,39.50L7.52,40.50L7.00,40.87Z" fill="#FFFFFF" />
+    <path d="M34.83,40.85L29.67,40.91L29.17,40.83L28.83,40.53L28.66,39.50L28.68,28.67L28.50,26.00L28.31,25.50L27.46,24.17L26.33,23.15L25.67,22.82L23.67,22.33L22.67,22.48L20.83,23.06L19.74,24.00L18.88,25.17L18.66,25.67L18.42,28.17L18.44,39.50L18.23,40.50L17.83,40.80L17.00,40.91L12.50,40.94L12.00,40.84L11.79,40.67L11.57,40.17L11.51,39.33L11.51,28.67L11.64,25.33L12.83,21.87L13.89,20.17L14.89,19.00L15.83,18.14L17.33,16.98L19.67,15.91L22.17,15.47L24.17,15.41L26.99,15.83L29.33,16.80L31.25,18.17L32.33,19.23L33.47,20.67L34.46,22.33L35.33,25.16L35.50,26.04L35.60,27.67L35.61,39.67L35.39,40.50L34.83,40.85Z" fill="#FF5A1F" />
+  </g>
 </svg>

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import { MagneticButton } from '@/components/common/MagneticButton'
+import { IndigenLogo } from '@/components/common/IndigenLogo'
 import { setCursor } from '@/lib/cursor'
 import { getLenis } from '@/lib/lenis'
 import { ArrowUpRight, Menu, X } from 'lucide-react'
@@ -65,17 +66,16 @@ export const Header: React.FC = () => {
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3">
-        {/* Left: [ INDIGEN ] Logo */}
+        {/* Left: [ Indigen ] Logo */}
         <Link
           to="/"
+          aria-label="Indigen Services Home"
           onMouseEnter={() => setCursor('link')}
           onMouseLeave={() => setCursor('default')}
-          className="group flex items-center gap-1.5 sm:gap-2 font-display text-sm sm:text-base tracking-widest uppercase font-bold text-white transition-opacity hover:opacity-90 shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+          className="group flex items-center gap-1.5 sm:gap-2 font-display text-sm sm:text-base font-bold text-white transition-opacity hover:opacity-90 shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
         >
           <span className="text-accent font-mono">[</span>
-          <span className="tracking-[0.18em] sm:tracking-[0.2em] group-hover:text-accent transition-colors">
-            INDIGEN
-          </span>
+          <IndigenLogo className="h-5 sm:h-6 w-auto text-white group-hover:text-accent transition-colors" />
           <span className="text-accent font-mono">]</span>
         </Link>
 

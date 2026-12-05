@@ -1,4 +1,5 @@
 import React, { useRef, useState } from 'react'
+import { IndigenLogo } from '@/components/common/IndigenLogo'
 import { gsap, useGSAP } from '@/lib/gsap'
 import { getLenis } from '@/lib/lenis'
 import { usePrefersReducedMotion } from '@/hooks/useMediaQuery'
@@ -13,7 +14,7 @@ export const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
   const topCurtainRef = useRef<HTMLDivElement>(null)
   const bottomCurtainRef = useRef<HTMLDivElement>(null)
   const contentRef = useRef<HTMLDivElement>(null)
-  const lettersRef = useRef<HTMLSpanElement[]>([])
+  const logoWrapRef = useRef<HTMLDivElement>(null)
   const prefersReduced = usePrefersReducedMotion()
 
   useGSAP(
@@ -65,13 +66,12 @@ export const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
       })
 
       tl.fromTo(
-        lettersRef.current,
+        logoWrapRef.current,
         { yPercent: 110, opacity: 0 },
         {
           yPercent: 0,
           opacity: 1,
-          duration: 0.55,
-          stagger: 0.055,
+          duration: 0.65,
           ease: 'power3.out',
         }
       ).to(
@@ -95,8 +95,6 @@ export const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
   )
 
   if (prefersReduced) return null
-
-  const letters = 'INDIGEN'.split('')
 
   return (
     <div
@@ -131,20 +129,12 @@ export const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
           <div className="text-white/50">[20.0059° N, 73.7898° E // NASHIK]</div>
         </div>
 
-        {/* Center: Brand Letters + Progress Counter */}
-        <div className="text-center space-y-4 sm:space-y-6 px-2">
-          <div className="overflow-hidden flex justify-center items-center gap-1 sm:gap-3">
-            {letters.map((char, index) => (
-              <span
-                key={index}
-                ref={(el) => {
-                  if (el) lettersRef.current[index] = el
-                }}
-                className="font-display font-black text-[11vw] sm:text-7xl md:text-8xl tracking-tight text-white inline-block"
-              >
-                {char}
-              </span>
-            ))}
+        {/* Center: Official Indigen Logo Reveal */}
+        <div className="text-center space-y-5 sm:space-y-6 px-2">
+          <div className="overflow-hidden flex justify-center items-center py-2">
+            <div ref={logoWrapRef} className="will-change-transform">
+              <IndigenLogo className="w-[62vw] max-w-[380px] sm:max-w-[480px] h-auto text-white" />
+            </div>
           </div>
 
           <div className="flex items-center justify-center gap-2 sm:gap-3">

@@ -2,8 +2,9 @@ import React, { useState, useRef, useEffect, Suspense, lazy } from 'react'
 import { CanvasFallback } from '@/components/canvas/CanvasFallback'
 import { PillTag } from '@/components/common/PillTag'
 import { GridOverlay } from '@/components/common/GridOverlay'
+import { IndigenLogo } from '@/components/common/IndigenLogo'
 import { setCursor } from '@/lib/cursor'
-import { gsap, SplitText, useGSAP } from '@/lib/gsap'
+import { gsap, useGSAP } from '@/lib/gsap'
 import { useIsMobile, usePrefersReducedMotion } from '@/hooks/useMediaQuery'
 import { ArrowDownRight, Sparkles } from 'lucide-react'
 
@@ -102,15 +103,10 @@ export const Hero: React.FC = () => {
       const tl = gsap.timeline({ delay: 0.1 })
 
       if (wordmarkRef.current) {
-        const splitWordmark = SplitText.create(wordmarkRef.current, {
-          type: 'chars',
-          mask: 'chars',
-        })
-        tl.from(splitWordmark.chars, {
-          yPercent: 110,
+        tl.from(wordmarkRef.current, {
+          yPercent: 105,
           opacity: 0,
-          stagger: 0.035,
-          duration: 0.8,
+          duration: 0.9,
           ease: 'power4.out',
           clearProps: 'transform,opacity',
         })
@@ -289,14 +285,20 @@ export const Hero: React.FC = () => {
         </div>
       </div>
 
-      {/* Center Hero Content (Wordmark + Tagline + Minimal Mobile/Tablet Capability Strip) */}
+      {/* Center Hero Content (Indigen Wordmark Logo + Tagline + Mobile/Tablet Capability Strip) */}
       <div className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center my-auto py-8 sm:py-12">
-        <h1
-          ref={wordmarkRef}
-          className="font-display font-black text-[clamp(2.5rem,13.5vw,8.75rem)] leading-none tracking-[-0.04em] text-white uppercase select-none"
-        >
-          INDIGEN
-        </h1>
+        <div className="overflow-hidden py-2">
+          <h1
+            ref={wordmarkRef}
+            aria-label="Indigen Services"
+            className="flex justify-center items-center select-none"
+          >
+            <IndigenLogo
+              ariaLabel="Indigen"
+              className="w-[74vw] sm:w-[68vw] max-w-[780px] h-auto text-white drop-shadow-[0_10px_35px_rgba(0,0,0,0.85)]"
+            />
+          </h1>
+        </div>
 
         <p
           ref={taglineRef}
