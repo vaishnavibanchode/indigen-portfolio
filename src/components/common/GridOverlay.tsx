@@ -24,15 +24,18 @@ export const GridOverlay: React.FC<GridOverlayProps> = ({
     () => {
       if (prefersReduced || !parallax || !gridRef.current) return
 
-      gsap.to(labelsRef.current, {
-        y: -40,
-        ease: 'none',
-        scrollTrigger: {
-          trigger: gridRef.current,
-          start: 'top bottom',
-          end: 'bottom top',
-          scrub: true,
-        },
+      const mm = gsap.matchMedia()
+      mm.add('(min-width: 768px)', () => {
+        gsap.to(labelsRef.current, {
+          y: -40,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: gridRef.current,
+            start: 'top bottom',
+            end: 'bottom top',
+            scrub: true,
+          },
+        })
       })
     },
     { scope: gridRef, dependencies: [prefersReduced, parallax] }
@@ -47,17 +50,15 @@ export const GridOverlay: React.FC<GridOverlayProps> = ({
       )}
       aria-hidden="true"
     >
-      {/* 2 columns on mobile, 4 columns on tablet & desktop */}
+      {/* Mobile: Clean outer border rails only so centered text isn't sliced; Tablet/Desktop: 4-col grid */}
       <div
         ref={labelsRef}
-        className="w-full h-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-2 md:grid-cols-4 relative border-x border-white/[0.12]"
+        className="w-full h-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-4 relative border-x border-white/[0.07] md:border-white/[0.12]"
       >
         {Array.from({ length: columns - 1 }).map((_, i) => (
           <div
             key={`col-${i}`}
-            className={`h-full border-r border-white/[0.12] relative ${
-              i === 1 ? '' : 'hidden md:block'
-            }`}
+            className="hidden md:block h-full border-r border-white/[0.12] relative"
           >
             {showLabels && (
               <>
@@ -72,8 +73,8 @@ export const GridOverlay: React.FC<GridOverlayProps> = ({
           </div>
         ))}
 
-        {/* Horizontal subtle 1px accent line */}
-        <div className="absolute top-1/2 left-0 right-0 h-[1px] bg-white/[0.08]" />
+        {/* Horizontal subtle 1px accent line (tablet/desktop only so mobile stays airy) */}
+        <div className="hidden md:block absolute top-1/2 left-0 right-0 h-[1px] bg-white/[0.08]" />
 
         {/* Nashik HQ coordinate watermark in the grid */}
         {showLabels && (

@@ -99,7 +99,7 @@ export const Hero: React.FC = () => {
     () => {
       if (prefersReduced) return
 
-      const tl = gsap.timeline({ delay: 0.15 })
+      const tl = gsap.timeline({ delay: 0.1 })
 
       if (wordmarkRef.current) {
         const splitWordmark = SplitText.create(wordmarkRef.current, {
@@ -109,9 +109,10 @@ export const Hero: React.FC = () => {
         tl.from(splitWordmark.chars, {
           yPercent: 110,
           opacity: 0,
-          stagger: 0.04,
-          duration: 0.9,
+          stagger: 0.035,
+          duration: 0.8,
           ease: 'power4.out',
+          clearProps: 'transform,opacity',
         })
       }
 
@@ -119,26 +120,28 @@ export const Hero: React.FC = () => {
         tl.from(
           taglineRef.current,
           {
-            y: 28,
+            y: 22,
             opacity: 0,
-            duration: 0.75,
+            duration: 0.65,
             ease: 'power3.out',
+            clearProps: 'transform,opacity',
           },
-          '-=0.45'
+          '-=0.4'
         )
       }
 
-      if (badgesRef.current?.children) {
+      if (badgesRef.current?.children && window.innerWidth >= 1024) {
         tl.from(
           badgesRef.current.children,
           {
-            scale: 0.85,
+            scale: 0.88,
             opacity: 0,
-            stagger: 0.06,
-            duration: 0.55,
-            ease: 'back.out(1.6)',
+            stagger: 0.05,
+            duration: 0.5,
+            ease: 'back.out(1.5)',
+            clearProps: 'transform,opacity',
           },
-          '-=0.4'
+          '-=0.35'
         )
       }
 
@@ -146,13 +149,14 @@ export const Hero: React.FC = () => {
         tl.from(
           pillsRef.current.children,
           {
-            y: 16,
+            y: 12,
             opacity: 0,
-            stagger: 0.08,
+            stagger: 0.07,
             duration: 0.45,
             ease: 'power2.out',
+            clearProps: 'transform,opacity',
           },
-          '-=0.3'
+          '-=0.25'
         )
       }
     },
@@ -183,7 +187,7 @@ export const Hero: React.FC = () => {
   return (
     <section
       ref={containerRef}
-      className="relative min-h-[100dvh] w-full flex flex-col justify-between pt-24 sm:pt-28 pb-8 sm:pb-14 overflow-hidden bg-bg-primary"
+      className="relative min-h-[100dvh] w-full flex flex-col justify-between pt-20 sm:pt-28 pb-8 sm:pb-14 overflow-hidden bg-bg-primary"
     >
       {/* 1px Grid Layer */}
       <GridOverlay columns={4} showLabels={true} />
@@ -202,9 +206,9 @@ export const Hero: React.FC = () => {
         ))}
       </div>
 
-      {/* 3D Glass Centerpiece Layer */}
-      <div className="absolute inset-0 z-10 pointer-events-none flex items-center justify-center">
-        <div className="w-[240px] h-[240px] sm:w-[380px] sm:h-[380px] md:w-[480px] md:h-[480px] lg:w-[600px] lg:h-[600px]">
+      {/* 3D Glass Centerpiece Layer (shifted slightly higher on mobile so it frames INDIGEN cleanly) */}
+      <div className="absolute inset-0 z-10 pointer-events-none flex items-center justify-center -translate-y-10 sm:-translate-y-4 lg:translate-y-0">
+        <div className="w-[220px] h-[220px] sm:w-[360px] sm:h-[360px] md:w-[460px] md:h-[460px] lg:w-[600px] lg:h-[600px]">
           {isLowPower ? (
             <CanvasFallback />
           ) : (
@@ -245,7 +249,7 @@ export const Hero: React.FC = () => {
                 onFocus={() => setActiveBadge(badge)}
                 onBlur={() => setActiveBadge(null)}
                 aria-label={`${badge.id}: ${badge.desc}`}
-                className={`px-3 py-1 rounded-full font-mono text-xs uppercase tracking-wider backdrop-blur-md transition-all duration-300 flex items-center gap-1.5 cursor-pointer select-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent ${
+                className={`px-3 py-1 rounded-full font-mono text-xs uppercase tracking-wider backdrop-blur-md transition-colors duration-300 flex items-center gap-1.5 cursor-pointer select-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent ${
                   isActive
                     ? 'bg-accent text-black font-semibold shadow-[0_0_20px_rgba(255,90,31,0.6)] scale-110 border border-accent'
                     : 'glass-pill text-white/80 hover:text-white border-white/20'
@@ -272,8 +276,8 @@ export const Hero: React.FC = () => {
       </div>
 
       {/* Top micro coordinates for Hero */}
-      <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 relative z-20">
-        <div className="flex items-center justify-between text-[10px] sm:text-[11px] font-mono tracking-widest text-white/40 uppercase">
+      <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 relative z-20 pt-2">
+        <div className="flex items-center justify-between text-[10px] sm:text-[11px] font-mono tracking-widest text-white/45 uppercase">
           <div className="flex items-center gap-1.5 sm:gap-2">
             <span className="text-accent font-bold">[</span>
             <span>DIGITAL AGENCY // NASHIK</span>
@@ -285,8 +289,8 @@ export const Hero: React.FC = () => {
         </div>
       </div>
 
-      {/* Center Hero Content (Wordmark + Tagline + Mobile/Tablet Interactive Capability Chips) */}
-      <div className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center my-auto py-6 sm:py-12">
+      {/* Center Hero Content (Wordmark + Tagline + Minimal Mobile/Tablet Capability Strip) */}
+      <div className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center my-auto py-8 sm:py-12">
         <h1
           ref={wordmarkRef}
           className="font-display font-black text-[clamp(2.5rem,13.5vw,8.75rem)] leading-none tracking-[-0.04em] text-white uppercase select-none"
@@ -296,7 +300,7 @@ export const Hero: React.FC = () => {
 
         <p
           ref={taglineRef}
-          className="mt-5 sm:mt-8 text-sm sm:text-lg md:text-xl lg:text-2xl font-light text-text-secondary max-w-xl sm:max-w-2xl lg:max-w-3xl mx-auto leading-relaxed px-2 sm:px-4"
+          className="mt-4 sm:mt-8 text-sm sm:text-lg md:text-xl lg:text-2xl font-light text-text-secondary max-w-md sm:max-w-2xl lg:max-w-3xl mx-auto leading-relaxed px-2 sm:px-4"
         >
           We design and engineer <span className="text-white font-medium">websites</span>,{' '}
           <span className="text-white font-medium">apps</span>,{' '}
@@ -304,9 +308,9 @@ export const Hero: React.FC = () => {
           <span className="text-white font-medium">SaaS products</span> that grow your business.
         </p>
 
-        {/* Mobile & Tablet Interactive Capability Badges (< lg) */}
-        <div className="lg:hidden mt-6 sm:mt-8 space-y-3 max-w-xl mx-auto">
-          <div className="flex flex-wrap justify-center gap-2">
+        {/* Clean, airy capability tags on Mobile & Tablet (< lg) */}
+        <div className="lg:hidden mt-6 sm:mt-8 space-y-3 max-w-lg mx-auto">
+          <div className="flex flex-wrap justify-center gap-x-2.5 gap-y-2">
             {BADGES.map((badge) => {
               const isSelected = activeBadge?.id === badge.id
               return (
@@ -315,10 +319,10 @@ export const Hero: React.FC = () => {
                   type="button"
                   onClick={() => setActiveBadge(isSelected ? null : badge)}
                   aria-pressed={isSelected}
-                  className={`text-[10px] sm:text-xs font-mono px-3 py-1.5 rounded-full transition-all duration-200 ${
+                  className={`text-[10px] sm:text-xs font-mono px-2.5 py-1 rounded-full transition-colors duration-200 ${
                     isSelected
-                      ? 'bg-accent text-black font-semibold border border-accent shadow-[0_0_15px_rgba(255,90,31,0.4)]'
-                      : 'glass-pill text-white/80 border-white/20'
+                      ? 'bg-accent text-black font-semibold border border-accent'
+                      : 'bg-white/[0.03] border border-white/[0.1] text-white/65 hover:text-white'
                   }`}
                 >
                   {badge.label}
@@ -328,7 +332,7 @@ export const Hero: React.FC = () => {
           </div>
 
           {activeBadge && (
-            <div className="mx-auto max-w-md px-4 py-2.5 rounded-xl bg-black/85 border border-accent/40 backdrop-blur-xl text-xs font-mono text-text-secondary">
+            <div className="mx-auto max-w-sm px-3.5 py-2 rounded-xl bg-black/85 border border-accent/35 backdrop-blur-md text-[11px] font-mono text-text-secondary">
               <span className="text-accent mr-1.5">{activeBadge.label}</span>
               <span>{activeBadge.desc}</span>
             </div>
@@ -339,7 +343,7 @@ export const Hero: React.FC = () => {
       {/* Bottom Section Controls: 3 Pill Tags (Design / Development / Marketing) */}
       <div className="relative z-20 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4 sm:gap-6 pt-5 sm:pt-6 border-t border-white/[0.08]">
-          <div ref={pillsRef} className="flex flex-wrap items-center justify-center sm:justify-start gap-2.5 sm:gap-3">
+          <div ref={pillsRef} className="flex flex-wrap items-center justify-center sm:justify-start gap-2 sm:gap-3">
             <PillTag>Design</PillTag>
             <PillTag>Development</PillTag>
             <PillTag>Marketing</PillTag>
